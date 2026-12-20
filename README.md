@@ -12,6 +12,50 @@ Got an old server or a retired workstation? Put it back to work. The tokens come
 
 **BoneMarrow is in active development.** We’re testing the interactive build before releasing the source. If you’re into x86 assembly, UEFI or NVMe streaming, [join us](https://github.com/lazyfao/bonemarrow/issues). Help us get the first word on screen sooner.
 
+## Get it running
+
+**The engine isn’t public yet.** You can check your hardware now. Wait for the [source release](https://github.com/lazyfao/bonemarrow/releases) before preparing any drives.
+
+**Boot from USB. Stream the model from NVMe.** For Qwen3.5-122B you’ll need:
+
+- An x86-64 CPU with **AVX2, FMA, F16C and XSAVE**. Plan on **64 GB of RAM** (about 41 GiB free at boot).
+- 64-bit UEFI with a working watchdog, graphics at 1024×768 or higher and a keyboard that works in the firmware menu. The unsigned build requires Secure Boot off.
+- A FAT32 USB stick and a spare NVMe SSD with **512-byte logical sectors**. Use an empty drive or an empty GPT partition, at least **77 GB** in size and visible to UEFI. Writing the model overwrites that target.
+
+Check the CPU flags and sector size from Linux without writing anything. Look for `nvme` under `TRAN` and `512` under `LOG-SEC`:
+
+```sh
+LC_ALL=C lscpu | grep -E 'Architecture|Flags'
+lsblk -d -o NAME,MODEL,SIZE,TRAN,LOG-SEC
+```
+
+<details>
+<summary><strong>After release: build the boot files and model image</strong></summary>
+
+On a Debian 13 build machine, allow **160 GB free** for the downloads and output. Install the build dependencies listed in `docs/RUN.md`, then work from the source directory:
+
+1. Save just `tokenizer.json` and `tokenizer_config.json` from [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc) in `tokenizer/`. The models share a vocabulary. You don’t need the 2B weights.
+2. Save all three [Unsloth 122B Q4_K_M shards](https://huggingface.co/unsloth/Qwen3.5-122B-A10B-GGUF/tree/51eab4d59d53f573fb9206cb3ce613f1d0aa392b/Q4_K_M) in `Q4_K_M/`. Don’t concatenate them. The importer rebuilds the header and verifies the weights.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -B tools/tokenizer_prepare.py --source tokenizer --out build/codec
+make physical122
+python3 -B tools/model.py 122 Q4_K_M/*.gguf --out build/122.raw
+```
+
+Copy `BOOTX64.EFI` and `OFL.txt` from `build/physical122/` into `EFI/BOOT/` on the USB stick.
+
+**Writing the raw image overwrites the selected drive or partition.** Never use your system disk. Back up your data elsewhere. Verify the drive serial number and partition, and confirm the target is unused. Follow `docs/PHYSICAL.md` to write `build/122.raw` directly to the start of that target and verify it by reading it back. Don’t copy it into a filesystem or accept a prompt to format it afterward.
+
+</details>
+
+**First boot:** choose the prepared USB stick in the one-time UEFI boot menu. Loading and verification can take several minutes. When you see **Ready**, type the [benchmark prompt](#bare-metal-benchmark) and press **Enter**. Then ask: `What does your function return for gcd(-54, 24)?` The answer should be `6`.
+
+**Esc** stops a reply. `/clear` starts a fresh conversation. `/quit` returns to firmware.
+
 ## How it works
 
 The engine is written in **C and x86-64 assembly**. It takes advantage of how a *mixture of experts* model works: each token needs only a fraction of the model’s weights.
