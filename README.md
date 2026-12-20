@@ -10,11 +10,9 @@
 
 Got an old server or a retired workstation? Put it back to work. The tokens come slowly, but **slow is better than nothing** when you can run a 122-billion-parameter model on hardware you already own.
 
-**BoneMarrow is in active development.** We’re testing the interactive build before releasing the source. If you’re into x86 assembly, UEFI or NVMe streaming, [join us](https://github.com/lazyfao/bonemarrow/issues). Help us get the first word on screen sooner.
+**BoneMarrow is in active development.** If you’re into x86 assembly, UEFI or NVMe streaming, [join us](https://github.com/lazyfao/bonemarrow/issues). Help us get the first word on screen sooner.
 
 ## Get it running
-
-**The engine isn’t public yet.** You can check your hardware now. Wait for the [source release](https://github.com/lazyfao/bonemarrow/releases) before preparing any drives.
 
 **Boot from USB. Stream the model from NVMe.** For Qwen3.5-122B you’ll need:
 
@@ -30,7 +28,7 @@ lsblk -d -o NAME,MODEL,SIZE,TRAN,LOG-SEC
 ```
 
 <details>
-<summary><strong>After release: build the boot files and model image</strong></summary>
+<summary><strong>Build the boot files and model image</strong></summary>
 
 On a Debian 13 build machine, allow **160 GB free** for the downloads and output. Install the build dependencies listed in `docs/RUN.md`, then work from the source directory:
 
