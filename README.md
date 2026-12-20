@@ -6,7 +6,7 @@
 
 **Boot straight into a language model.** BoneMarrow turns an old x86-64 machine into a local AI terminal. It boots from UEFI and runs inference on the CPU. No operating system, GPU or cloud service required.
 
-**Run a model larger than your RAM.** BoneMarrow keeps the full model on NVMe. For each token, it loads only the experts it needs and reuses the ones already in memory. Our goal is to fit the cache to the RAM you have, so you can choose a model by what it can do.
+**Run a model larger than your RAM.** BoneMarrow keeps the full model on NVMe. For each token, it loads only the experts it needs and reuses the ones already in memory. At boot, BoneMarrow sizes the cache to the RAM your firmware makes available. It can also stream shared weights when they don’t fit.
 
 Got an old server or a retired workstation? Put it back to work. The tokens come slowly, but **slow is better than nothing** when you can run a 122-billion-parameter model on hardware you already own.
 
@@ -20,7 +20,7 @@ Got an old server or a retired workstation? Put it back to work. The tokens come
 - 64-bit UEFI with a working watchdog, graphics at 1024×768 or higher and a keyboard that works in the firmware menu. The unsigned build requires Secure Boot off.
 - A FAT32 USB stick and a spare NVMe SSD with **512-byte logical sectors**. Use an empty drive or an empty GPT partition, at least **77 GB** in size and visible to UEFI. Writing the model overwrites that target.
 
-**Before preparing a drive**, check the memory footprint of your build. The current 122B build reserves about 41 GiB at boot for shared weights, working memory and a fixed cache of 6,400 experts. The full model occupies 71 GiB on NVMe.
+The model occupies 71.3 GiB on NVMe. You need room in RAM for conversation state and read buffers. More RAM keeps more weights close to the CPU. See [memory and processor limits](docs/PHYSICAL.md#memory-and-processors) before preparing a drive.
 
 Check the CPU flags and sector size from Linux without writing anything. Look for `nvme` under `TRAN` and `512` under `LOG-SEC`:
 
@@ -32,7 +32,7 @@ lsblk -d -o NAME,MODEL,SIZE,TRAN,LOG-SEC
 <details>
 <summary><strong>Build the boot files and model image</strong></summary>
 
-On a Debian 13 build machine, allow **160 GB free** for the downloads and output. Install the build dependencies listed in `docs/RUN.md`, then work from the source directory:
+On a Debian 13 build machine, allow **160 GB free** for the downloads and output. Install the [physical build dependencies](docs/PHYSICAL.md#1-build), then work from the source directory:
 
 1. Save just `tokenizer.json` and `tokenizer_config.json` from [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc) in `tokenizer/`. The models share a vocabulary. You don’t need the 2B weights.
 2. Save all three [Unsloth 122B Q4_K_M shards](https://huggingface.co/unsloth/Qwen3.5-122B-A10B-GGUF/tree/51eab4d59d53f573fb9206cb3ce613f1d0aa392b/Q4_K_M) in `Q4_K_M/`. Don’t concatenate them. The importer rebuilds the header and verifies the weights.
@@ -48,7 +48,7 @@ python3 -B tools/model.py 122 Q4_K_M/*.gguf --out build/122.raw
 
 Copy `BOOTX64.EFI` and `OFL.txt` from `build/physical122/` into `EFI/BOOT/` on the USB stick.
 
-**Writing the raw image overwrites the selected drive or partition.** Never use your system disk. Back up your data elsewhere. Verify the drive serial number and partition, and confirm the target is unused. Follow `docs/PHYSICAL.md` to write `build/122.raw` directly to the start of that target and verify it by reading it back. Don’t copy it into a filesystem or accept a prompt to format it afterward.
+**Writing the raw image overwrites the selected drive or partition.** Never use your system disk. Back up your data elsewhere. Verify the drive serial number and partition, and confirm the target is unused. Follow [the physical installation guide](docs/PHYSICAL.md) to write `build/122.raw` directly to the start of that target and verify it by reading it back. Don’t copy it into a filesystem or accept a prompt to format it afterward.
 
 </details>
 
@@ -62,9 +62,11 @@ The engine is written in **C and x86-64 assembly**. Qwen3.5-122B is a *mixture o
 
 When a selected expert is missing, the engine reads its three matrices from a raw NVMe image using UEFI Block I/O. It checks the weights against SHA-256 digests before using them. The engine locates each matrix by its byte offset, without a filesystem. Once the cache fills, the least recently used expert makes room for the next one.
 
+UEFI MP Services lets the boot processor share matrix rows with the other available processors. The console shows how many logical CPUs computed rows for your request.
+
 ## Bare-metal benchmark
 
-One fixed prompt on a Lenovo server with two Xeon E5-2680 v4 processors, 64 GiB of RAM and a WD Blue SN5100 NVMe SSD. The test build used **one CPU core** for inference with Qwen3.5-122B-A10B `Q4_K_M`.
+We typed the same prompt into two builds on a Lenovo server with two Xeon E5-2680 v4 processors, 64 GiB of RAM and a WD Blue SN5100 NVMe SSD. Both ran Qwen3.5-122B-A10B `Q4_K_M` directly from UEFI. The new build used **all 56 hardware threads across 28 physical cores** for matrix work.
 
 > Python: implement gcd(a,b) with Euclid for signed integers and zeros. Only code, no fences.
 
@@ -79,8 +81,16 @@ def gcd(a, b):
     return a
 ```
 
-The function passed **10/10 tests**, including negative inputs and `(0, 0)`. The result appeared about **15 minutes after restart**, including boot, loading and verification.
+The two answers matched and passed **10/10 tests**, including negative inputs and `(0, 0)`.
 
-Of **28,416 expert requests**, the cache served **76.86%**. The SSD supplied the remaining **6,575**. Only **six** of those were reloads. A bigger cache would barely have helped this prompt.
+| Same 40-token answer | Single CPU | Adaptive RAM + 56 threads |
+|---|---:|---:|
+| First code on screen | 355.10 s | **67.39 s** |
+| Complete answer | 648.07 s | **115.65 s** |
+| Decode | 0.13 tok/s | **0.80 tok/s** |
+
+That’s **5.6× faster** on this request, not a general scaling factor. Each run started with an empty expert cache. Times exclude startup. See the [actual screens, cache sizes and test conditions](docs/PHYSICAL.md#tested-on-hardware).
 
 [llm.asm](https://github.com/alesha-pro/llm.asm) inspired the bare-metal approach and contributed math and tokenizer routines. [BigMoeOnEdge](https://github.com/Helldez/BigMoeOnEdge) inspired on-demand expert loading.
+
+[License](LICENSE) · [Notices](NOTICE)

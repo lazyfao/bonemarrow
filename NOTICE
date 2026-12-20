@@ -1,0 +1,29 @@
+BoneMarrow (formerly Metalwork)
+Copyright 2026 Metalwork contributors
+
+Original Metalwork code is available under the Apache License, Version 2.0
+(see LICENSE), selected by the project owner on 2026-12-06.
+
+The source files vendor/llm-asm/math.asm and isa.inc
+are derived from
+alesha-pro/llm.asm at 22f92983e6017c83eab5bfabfc5b23fc409ec587.
+Copyright (c) 2026 Alexey Fateev (alesha-pro).
+They retain the MIT License; its full copyright and permission notice is
+preserved at vendor/llm-asm/LICENSE. Per-file hashes and build selection are
+recorded at vendor/llm-asm/provenance.json. math.asm has marked Metalwork FP64
+reduction fixes; local-changes.patch records them. These files are not relicensed.
+
+vendor/llm-asm-tokenizer/merge.asm selectively adapts the per-piece byte-map,
+lowest-rank/leftmost-merge and shift mechanism from shared/tokenizer.asm at the
+same pinned llm.asm revision. It retains Alexey Fateev's 2026 MIT copyright and
+permission notice at vendor/llm-asm-tokenizer/LICENSE. Its provenance.json records
+the original blob, extracted mechanism and explicit SysV/caller-scratch changes.
+The upstream public encoder, splitter, Linux allocation, chat and output paths
+are not imported. The exact-profile bounded front end is original Metalwork code.
+
+The optional graphical console builds an ASCII bitmap subset from external
+Liberation Fonts 2.1.5. That subset remains under the SIL Open Font License
+1.1. See vendor/console-font/OFL.txt for copyright and terms. Distribute
+the copied OFL.txt with graphical EFI builds. No font binaries are vendored.
+
+The model and tokenizer inputs are separate downloads, not included. The generated chat image contains tokenizer data derived from Qwen/Qwen3.5-2B (Apache-2.0), not the model weights. Retain the upstream license and notices for any redistribution of those data.

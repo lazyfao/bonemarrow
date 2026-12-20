@@ -1,0 +1,36 @@
+{
+  "schema_version": 2,
+  "origin": "https://github.com/alesha-pro/llm.asm",
+  "commit": "22f92983e6017c83eab5bfabfc5b23fc409ec587",
+  "license": "MIT",
+  "copyright": "2026 Alexey Fateev (alesha-pro)",
+  "files": [
+    {
+      "path": "vendor/llm-asm/LICENSE",
+      "origin_path": "LICENSE",
+      "sha256": "4d23a5160fe16fdf2a7126bcf06be039db46ecc0b75d66de9a39d90313372d1b",
+      "modifications": "none; byte-exact source",
+      "origin_sha256": "4d23a5160fe16fdf2a7126bcf06be039db46ecc0b75d66de9a39d90313372d1b"
+    },
+    {
+      "path": "vendor/llm-asm/math.asm",
+      "origin_path": "shared/math.asm",
+      "sha256": "e2d1565fb7e9178ea39c7510f3cd83ed76594a90f55b55c545fc83d6669a7282",
+      "modifications": "Metalwork 2026-12-06: selected AVX2 RMSNorm squares/reduction and softmax denominator widened to FP64; marked in source and local-changes.patch. Original MIT terms retained.",
+      "origin_sha256": "1387ee9e8fd13ecc81c6ce7200dc79e173ff10a774ff253d7036890edbd94f73"
+    },
+    {
+      "path": "vendor/llm-asm/isa.inc",
+      "origin_path": "shared/isa.inc",
+      "sha256": "ee9186d37d3906c080012e590b3f5efd81cf50eac6e1f63adc6dd948b60c189b",
+      "modifications": "none; byte-exact source",
+      "origin_sha256": "ee9186d37d3906c080012e590b3f5efd81cf50eac6e1f63adc6dd948b60c189b"
+    }
+  ],
+  "build_defines": {
+    "QWEN35": 1,
+    "SSE2": 0,
+    "AVX1": 0
+  },
+  "scope": "Selected math routines, not the upstream engine."
+}

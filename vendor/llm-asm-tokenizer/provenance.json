@@ -1,0 +1,22 @@
+{
+  "upstream": "https://github.com/alesha-pro/llm.asm",
+  "commit": "22f92983e6017c83eab5bfabfc5b23fc409ec587",
+  "source": "shared/tokenizer.asm",
+  "source_git_blob": "5323b3c34b9a6ef4395dc4625cad137825c7d942",
+  "source_sha256": "eb58b88208a0348ffa532d365f1887001fc730f1b6714f6fc48458c20dd57eeb",
+  "mechanism_lines": [
+    134,
+    224
+  ],
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Alexey Fateev (alesha-pro)",
+  "license_sha256": "4d23a5160fe16fdf2a7126bcf06be039db46ecc0b75d66de9a39d90313372d1b",
+  "local_file": "merge.asm",
+  "local_sha256": "c2635d697558799b36de8379b785e51ba2c08f7e9688d7856a49cb35f0fee78e",
+  "adaptations": [
+    "Explicit SysV byte-map/table/text-length/caller-scratch arguments; remove g_ctx and context constants",
+    "No public encoder, splitter, chat wrapper, stdout, allocation, mmap/munmap or byte truncation",
+    "Retain independent result IDs and lowest-rank/leftmost merge rule; bound open-addressing probe count",
+    "Separate original exact-profile C front end and host-prepared metadata"
+  ]
+}

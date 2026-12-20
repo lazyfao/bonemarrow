@@ -1,0 +1,10 @@
+/build/
+__pycache__/
+.venv/
+*.gguf
+*.bin
+*.raw
+*.img
+*.EFI
+*.fd
+.env

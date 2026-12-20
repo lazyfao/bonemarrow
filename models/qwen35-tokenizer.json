@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "model_sha256": "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375",
+  "model_header_sha256": "ae2935bb11bf6fe5722597030551da2855caef131d4a50a28d6141c1ac72b913",
+  "vocabulary": 248320,
+  "merges": 247587,
+  "source_json_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "source_config_sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+  "engine_version": "0.22.1",
+  "fingerprints": {
+    "tokens": "b7f4906b5bf6a845baf3f41fdcdcd70f0f2f234eb702aabb830ce1536604e5d6",
+    "token_type": "d54439ef48197cc1a23022aa95794bfd0c5094988f43ed1eac6e5facc0a406d4",
+    "attributes": "0fd8fb19828bf1722e27b26b65e75f748c87d003d95af81dc8505bd42183f968",
+    "merges": "a03ec8e1a8fc69401c889dcbe881f59aa304a924aeb9e6a18e991d3ce771e218"
+  },
+  "eog_ids": [
+    248044,
+    248046,
+    248063,
+    248064,
+    248065
+  ],
+  "suppress_ids": [],
+  "eligible_defined_nonunused": 248077,
+  "add_bos": false,
+  "add_eos": false,
+  "observed_special_ids": {
+    "bos": 11,
+    "eos": 248046,
+    "eot": 248046,
+    "pad": 248055
+  },
+  "observation": {
+    "reference_revision": "3b7be054f67ba6eb57d239c614363e55c6f9f0e2",
+    "source_sha256": "e3ccefd081fd834c7ba6977ad115867dd1777e3ce5b751197f8371d5cc794673",
+    "collection_sha256": "33cf5d5d31d04a3e1e6678b4a1c22c2bd26bca89118ebc37923e8a1a52e5d551",
+    "result_sha256": "ba3ce5dfe8fb3eaf0be86e66b898d9c7bb69fa36e34da660403eaa930b2a6d9e",
+    "fixture_json_sha256": "f7a9bc90d1884e28996f8796cda60ab1cf2ef2eb49a4107ab52fda447b4a5d12"
+  },
+  "scope": "Exact approved GGUF tables and observed pinned CPU tokenizer behavior. Derived from already-approved HF metadata with explicit no-NFC/GGUF token-type profile; not unchanged HF behavior, arbitrary-tokenizer support, inference, quality or firmware acceptance."
+}

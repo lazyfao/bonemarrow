@@ -1,0 +1,124 @@
+diff --git a/vendor/llm-asm/math.asm b/vendor/llm-asm/math.asm
+index e7a0235..aa01dea 100644
+--- a/vendor/llm-asm/math.asm
++++ b/vendor/llm-asm/math.asm
+@@ -607,43 +607,34 @@ rmsnorm_avx2:
+ 
+ %else
+ rmsnorm_avx2:
+-    vxorps  ymm1, ymm1, ymm1
+-    vxorps  ymm2, ymm2, ymm2
+-    vxorps  ymm3, ymm3, ymm3
+-    vxorps  ymm4, ymm4, ymm4
++    ; Metalwork modification 2026-12-06: FP64 squares/reduction prevent
++    ; FP32 square underflow from dominating a valid subnormal epsilon.
++    vxorpd  ymm1, ymm1, ymm1
+     shl     rcx, 2                      ; n_bytes = n * 4
+     xor     eax, eax
+ .ss_lp:
+     cmp     rax, rcx
+     jae     .ss_red
+-    vmovups ymm5, [rsi + rax]
+-    vmovups ymm6, [rsi + rax + 32]
+-    vmovups ymm7, [rsi + rax + 64]
+-    vmovups ymm8, [rsi + rax + 96]
+-    VFMADD231PS ymm1, ymm5, ymm5, ymm5
+-    VFMADD231PS ymm2, ymm6, ymm6, ymm6
+-    VFMADD231PS ymm3, ymm7, ymm7, ymm7
+-    VFMADD231PS ymm4, ymm8, ymm8, ymm8
+-    add     rax, 128
++    vcvtps2pd ymm5, [rsi + rax]
++    vmulpd  ymm5, ymm5, ymm5           ; keep the upstream AVX1 no-FMA alternative
++    vaddpd  ymm1, ymm1, ymm5
++    add     rax, 16
+     jmp     .ss_lp
+ .ss_red:
+-    vaddps  ymm1, ymm1, ymm2
+-    vaddps  ymm3, ymm3, ymm4
+-    vaddps  ymm1, ymm1, ymm3
+-    ; Horizontal sum of ymm1 -> xmm1
+     vextractf128 xmm2, ymm1, 1
+-    vaddps  xmm1, xmm1, xmm2
+-    vhaddps xmm1, xmm1, xmm1
+-    vhaddps xmm1, xmm1, xmm1
+-
++    vaddpd  xmm1, xmm1, xmm2
++    vhaddpd xmm1, xmm1, xmm1
+     mov     r8, rcx
+     shr     r8, 2                       ; n
+-    vcvtsi2ss xmm2, xmm2, r8
+-    vdivss  xmm1, xmm1, xmm2            ; mean(x^2)
+-    vaddss  xmm1, xmm1, xmm0            ; mean(x^2) + eps
+-    vsqrtss xmm1, xmm1, xmm1            ; rms
+-    vmovss  xmm2, [rel f_one]
+-    vdivss  xmm1, xmm2, xmm1            ; inv_rms = 1.0 / rms
++    vcvtsi2sd xmm2, xmm2, r8
++    vdivsd  xmm1, xmm1, xmm2
++    vcvtss2sd xmm0, xmm0, xmm0
++    vaddsd  xmm1, xmm1, xmm0
++    vsqrtsd xmm1, xmm1, xmm1
++    mov     r8d, 1
++    vcvtsi2sd xmm2, xmm2, r8
++    vdivsd  xmm1, xmm2, xmm1
++    vcvtsd2ss xmm1, xmm1, xmm1          ; FP32 scale/output as before
+     VBROADCASTSS_R ymm1, xmm1
+ 
+     xor     eax, eax
+@@ -770,7 +761,10 @@ softmax_avx2:
+     jmp     .max_lp
+ .max_done:
+     VBROADCASTSS_R ymm6, xmm6             ; ymm6 = max_val (preserved across fast_expf_avx2)
+-    vxorps  ymm7, ymm7, ymm7            ; ymm7 = sum accumulator (preserved!)
++    ; Metalwork modification 2026-12-06: FP64 denominator lanes retain
++    ; small contributions following large ones in long finite rows.
++    vxorpd  ymm7, ymm7, ymm7
++    vxorpd  ymm8, ymm8, ymm8
+     xor     ecx, ecx                    ; index i
+ 
+     ; Pass 2a: 8-wide AVX2 exp(x - max)
+@@ -782,16 +776,20 @@ softmax_avx2:
+     vsubps  ymm0, ymm0, ymm6
+     call    fast_expf_avx2              ; clobbers ymm0..ymm5 only!
+     vmovups [r12 + rcx*4], ymm0
+-    vaddps  ymm7, ymm7, ymm0
++    vcvtps2pd ymm5, xmm0
++    vaddpd  ymm7, ymm7, ymm5
++    vextractf128 xmm5, ymm0, 1
++    vcvtps2pd ymm5, xmm5
++    vaddpd  ymm8, ymm8, ymm5
+     add     rcx, 8
+     jmp     .exp8_lp
+ 
+-    ; Horizontal sum of ymm7 -> xmm7
++    ; Horizontal FP64 sum -> xmm7
+ .exp1_lp:
++    vaddpd  ymm7, ymm7, ymm8
+     vextractf128 xmm8, ymm7, 1
+-    vaddps  xmm7, xmm7, xmm8
+-    vhaddps xmm7, xmm7, xmm7
+-    vhaddps xmm7, xmm7, xmm7
++    vaddpd  xmm7, xmm7, xmm8
++    vhaddpd xmm7, xmm7, xmm7
+ 
+     ; Pass 2b: scalar tail
+ .tail_lp:
+@@ -801,14 +799,17 @@ softmax_avx2:
+     vsubss  xmm0, xmm0, xmm6
+     call    fast_expf_scalar
+     vmovss  [r12 + rcx*4], xmm0
+-    vaddss  xmm7, xmm7, xmm0
++    vcvtss2sd xmm5, xmm5, xmm0
++    vaddsd  xmm7, xmm7, xmm5
+     inc     rcx
+     jmp     .tail_lp
+ 
+     ; Pass 3: divide by sum
+ .norm:
+     vmovss  xmm0, [rel f_one]
+-    vdivss  xmm7, xmm0, xmm7            ; inv_sum
++    vcvtss2sd xmm0, xmm0, xmm0
++    vdivsd  xmm7, xmm0, xmm7
++    vcvtsd2ss xmm7, xmm7, xmm7          ; FP32 probabilities as before
+     VBROADCASTSS_R ymm7, xmm7
+     xor     ecx, ecx
+ .norm8_lp:

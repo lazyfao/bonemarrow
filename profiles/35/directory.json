@@ -1,0 +1,5973 @@
+{
+  "h": 2048,
+  "layers": 40,
+  "nq": 16,
+  "nkv": 2,
+  "dim": 256,
+  "rot": 64,
+  "interval": 4,
+  "hk": 16,
+  "hv": 32,
+  "experts": 256,
+  "used": 8,
+  "inter": 512,
+  "shared": 512,
+  "file_bytes": 22016023168,
+  "bias": 0,
+  "eps": 9.999999974752427e-07,
+  "theta": 10000000.0,
+  "expert_scale": 1.0,
+  "attn_scale": 0.0625,
+  "embd": {
+    "offset": 428175488,
+    "bytes": 540344320,
+    "type": 8,
+    "columns": 2048,
+    "rows": 248320,
+    "experts": 0
+  },
+  "head": {
+    "offset": 10989696,
+    "bytes": 417177600,
+    "type": 14,
+    "columns": 2048,
+    "rows": 248320,
+    "experts": 0
+  },
+  "out_norm": {
+    "offset": 428167296,
+    "bytes": 8192,
+    "type": 0,
+    "columns": 2048,
+    "rows": 1,
+    "experts": 0
+  },
+  "layer": [
+    {
+      "attn_norm": {
+        "offset": 977432704,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 1487253632,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 1331925120,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 1180930176,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 1335144576,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 995266688,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 1334030464,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 1486139520,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 1179816064,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 1334022272,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 977440896,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 968519808,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 1487261952,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 1487331584,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 1487532928,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 1487261824,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 1487532288,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 1487532416,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 1487401216,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 1505358720,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 2015179648,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 1859851136,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 1708856192,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 1863070592,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 1523192704,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 1861956480,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 2014065536,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 1707742080,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 1861948288,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 1505366912,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 1496445824,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 2015187968,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 2015257600,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 2015458944,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 2015187840,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 2015458304,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 2015458432,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 2015327232,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 2033284736,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 2543105664,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 2387777152,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 2236782208,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 2390996608,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 2051118720,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 2389882496,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 2541991552,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 2235668096,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 2389874304,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 2033292928,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 2024371840,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 2543113984,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 2543183616,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 2543384960,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 2543113856,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 2543384320,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 2543384448,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 2543253248,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 2553412992,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 3073261952,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 2917933440,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 2766938496,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 2921152896,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 2581275008,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 2920038784,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 3072147840,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 2765824384,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 2920030592,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 2562334080,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 2552297856,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 2580160896,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 2553421184,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 2580159872,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 2553411968,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 3082183040,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 3592003968,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 3436675456,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 3285680512,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 3439894912,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 3100017024,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 3438780800,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 3590889856,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 3284566400,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 3438772608,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 3082191232,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 3073270144,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 3592012288,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 3592081920,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 3592283264,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 3592012160,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 3592282624,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 3592282752,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 3592151552,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 3610109056,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 4119929984,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 3964601472,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 3813606528,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 3967820928,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 3627943040,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 3966706816,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 4118815872,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 3812492416,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 3966698624,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 3610117248,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 3601196160,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 4119938304,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 4120007936,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 4120209280,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 4119938176,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 4120208640,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 4120208768,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 4120077568,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 4138035072,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 4647856000,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 4492527488,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 4341532544,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 4495746944,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 4155869056,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 4494632832,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 4646741888,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 4340418432,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 4494624640,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 4138043264,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 4129122176,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 4647864320,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 4647933952,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 4648135296,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 4647864192,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 4648134656,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 4648134784,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 4648003584,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 4658163328,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 5178012288,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 5022683776,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 4871688832,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 5025903232,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 4686025344,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 5024789120,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 5176898176,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 4870574720,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 5024780928,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 4667084416,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 4657048192,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 4684911232,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 4658171520,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 4684910208,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 4658162304,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 5186933376,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 5696754304,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 5541425792,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 5390430848,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 5544645248,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 5204767360,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 5543531136,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 5695640192,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 5389316736,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 5543522944,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 5186941568,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 5178020480,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 5696762624,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 5696832256,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 5697033600,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 5696762496,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 5697032960,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 5697033088,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 5696901888,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 5714859392,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 6224680320,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 6069351808,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 5918356864,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 6072571264,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 5732693376,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 6071457152,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 6223566208,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 5917242752,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 6071448960,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 5714867584,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 5705946496,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 6224688640,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 6224758272,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 6224959616,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 6224688512,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 6224958976,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 6224959104,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 6224827904,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 6242785408,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 6752606336,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 6597277824,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 6446282880,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 6600497280,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 6260619392,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 6599383168,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 6751492224,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 6445168768,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 6599374976,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 6242793600,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 6233872512,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 6752614656,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 6752684288,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 6752885632,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 6752614528,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 6752884992,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 6752885120,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 6752753920,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 6762913664,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 7282762624,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 7127434112,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 6976439168,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 7130653568,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 6790775680,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 7129539456,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 7281648512,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 6975325056,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 7129531264,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 6771834752,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 6761798528,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 6789661568,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 6762921856,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 6789660544,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 6762912640,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 7291683712,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 7801504640,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 7646176128,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 7495181184,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 7649395584,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 7309517696,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 7648281472,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 7800390528,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 7494067072,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 7648273280,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 7291691904,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 7282770816,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 7801512960,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 7801582592,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 7801783936,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 7801512832,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 7801783296,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 7801783424,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 7801652224,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 7819609728,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 8329430656,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 8174102144,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 8023107200,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 8177321600,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 7837443712,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 8176207488,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 8328316544,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 8021993088,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 8176199296,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 7819617920,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 7810696832,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 8329438976,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 8329508608,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 8329709952,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 8329438848,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 8329709312,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 8329709440,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 8329578240,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 8347535744,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 8857356672,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 8702028160,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 8551033216,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 8705247616,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 8365369728,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 8704133504,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 8856242560,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 8549919104,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 8704125312,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 8347543936,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 8338622848,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 8857364992,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 8857434624,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 8857635968,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 8857364864,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 8857635328,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 8857635456,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 8857504256,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 8867664000,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 9387512960,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 9232184448,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 9081189504,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 9235403904,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 8895526016,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 9234289792,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 9386398848,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 9080075392,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 9234281600,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 8876585088,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 8866548864,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 8894411904,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 8867672192,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 8894410880,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 8867662976,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 9396434048,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 9906254976,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 9750926464,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 9599931520,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 9754145920,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 9414268032,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 9753031808,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 9905140864,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 9598817408,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 9753023616,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 9396442240,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 9387521152,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 9906263296,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 9906332928,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 9906534272,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 9906263168,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 9906533632,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 9906533760,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 9906402560,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 9924360064,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 10434180992,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 10278852480,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 10127857536,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 10282071936,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 9942194048,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 10280957824,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 10433066880,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 10126743424,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 10280949632,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 9924368256,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 9915447168,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 10434189312,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 10434258944,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 10434460288,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 10434189184,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 10434459648,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 10434459776,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 10434328576,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 10452286080,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 10962107008,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 10806778496,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 10655783552,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 10809997952,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 10470120064,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 10808883840,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 10960992896,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 10654669440,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 10808875648,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 10452294272,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 10443373184,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 10962115328,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 10962184960,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 10962386304,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 10962115200,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 10962385664,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 10962385792,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 10962254592,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 10972414336,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 11492263296,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 11336934784,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 11185939840,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 11340154240,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 11000276352,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 11339040128,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 11491149184,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 11184825728,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 11339031936,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 10981335424,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 10971299200,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 10999162240,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 10972422528,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 10999161216,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 10972413312,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 11501184384,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 12011005312,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 11855676800,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 11704681856,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 11858896256,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 11519018368,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 11857782144,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 12009891200,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 11703567744,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 11857773952,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 11501192576,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 11492271488,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 12011013632,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 12011083264,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 12011284608,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 12011013504,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 12011283968,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 12011284096,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 12011152896,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 12029110400,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 12538931328,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 12383602816,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 12232607872,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 12386822272,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 12046944384,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 12385708160,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 12537817216,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 12231493760,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 12385699968,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 12029118592,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 12020197504,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 12538939648,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 12539009280,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 12539210624,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 12538939520,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 12539209984,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 12539210112,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 12539078912,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 12557036416,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 13066857344,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 12911528832,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 12760533888,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 12914748288,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 12574870400,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 12913634176,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 13065743232,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 12759419776,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 12913625984,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 12557044608,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 12548123520,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 13066865664,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 13066935296,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 13067136640,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 13066865536,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 13067136000,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 13067136128,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 13067004928,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 13077164672,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 13597013632,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 13441685120,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 13290690176,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 13444904576,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 13105026688,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 13443790464,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 13595899520,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 13289576064,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 13443782272,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 13086085760,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 13076049536,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 13103912576,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 13077172864,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 13103911552,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 13077163648,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 13605934720,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 14115755648,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 13960427136,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 13809432192,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 13963646592,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 13623768704,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 13962532480,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 14114641536,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 13808318080,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 13962524288,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 13605942912,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 13597021824,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 14115763968,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 14115833600,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 14116034944,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 14115763840,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 14116034304,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 14116034432,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 14115903232,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 14133860736,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 14643681664,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 14488353152,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 14337358208,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 14491572608,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 14151694720,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 14490458496,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 14642567552,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 14336244096,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 14490450304,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 14133868928,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 14124947840,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 14643689984,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 14643759616,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 14643960960,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 14643689856,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 14643960320,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 14643960448,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 14643829248,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 14661786752,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 15171607680,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 15016279168,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 14865284224,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 15019498624,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 14679620736,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 15018384512,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 15170493568,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 14864170112,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 15018376320,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 14661794944,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 14652873856,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 15171616000,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 15171685632,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 15171886976,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 15171615872,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 15171886336,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 15171886464,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 15171755264,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 15181915008,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 15701763968,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 15546435456,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 15395440512,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 15549654912,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 15209777024,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 15548540800,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 15700649856,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 15394326400,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 15548532608,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 15190836096,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 15180799872,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 15208662912,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 15181923200,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 15208661888,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 15181913984,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 15710685056,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 16220505984,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 16065177472,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 15914182528,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 16068396928,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 15728519040,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 16067282816,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 16219391872,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 15913068416,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 16067274624,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 15710693248,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 15701772160,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 16220514304,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 16220583936,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 16220785280,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 16220514176,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 16220784640,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 16220784768,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 16220653568,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 16238611072,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 16748432000,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 16593103488,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 16442108544,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 16596322944,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 16256445056,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 16595208832,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 16747317888,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 16440994432,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 16595200640,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 16238619264,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 16229698176,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 16748440320,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 16748509952,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 16748711296,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 16748440192,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 16748710656,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 16748710784,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 16748579584,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 16766537088,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 17276358016,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 17121029504,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 16970034560,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 17124248960,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 16784371072,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 17123134848,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 17275243904,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 16968920448,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 17123126656,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 16766545280,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 16757624192,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 17276366336,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 17276435968,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 17276637312,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 17276366208,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 17276636672,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 17276636800,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 17276505600,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 17286665344,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 17806514304,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 17651185792,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 17500190848,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 17654405248,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 17314527360,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 17653291136,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 17805400192,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 17499076736,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 17653282944,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 17295586432,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 17285550208,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 17313413248,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 17286673536,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 17313412224,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 17286664320,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 17815435392,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 18325256320,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 18169927808,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 18018932864,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 18173147264,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 17833269376,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 18172033152,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 18324142208,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 18017818752,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 18172024960,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 17815443584,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 17806522496,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 18325264640,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 18325334272,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 18325535616,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 18325264512,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 18325534976,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 18325535104,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 18325403904,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 18343361408,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 18853182336,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 18697853824,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 18546858880,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 18701073280,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 18361195392,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 18699959168,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 18852068224,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 18545744768,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 18699950976,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 18343369600,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 18334448512,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 18853190656,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 18853260288,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 18853461632,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 18853190528,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 18853460992,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 18853461120,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 18853329920,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 18871287424,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 19381108352,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 19225779840,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 19074784896,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 19228999296,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 18889121408,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 19227885184,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 19379994240,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 19073670784,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 19227876992,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 18871295616,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 18862374528,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 19381116672,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 19381186304,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 19381387648,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 19381116544,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 19381387008,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 19381387136,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 19381255936,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 19391415680,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 19911264640,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 19755936128,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 19604941184,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 19759155584,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 19419277696,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 19758041472,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 19910150528,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 19603827072,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 19758033280,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 19400336768,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 19390300544,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 19418163584,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 19391423872,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 19418162560,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 19391414656,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 19920185728,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 20430006656,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 20274678144,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 20123683200,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 20277897600,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 19938019712,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 20276783488,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 20428892544,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 20122569088,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 20276775296,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 19920193920,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 19911272832,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 20430014976,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 20430084608,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 20430285952,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 20430014848,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 20430285312,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 20430285440,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 20430154240,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 20448111744,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 20957932672,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 20802604160,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 20651609216,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 20805823616,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 20465945728,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 20804709504,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 20956818560,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 20650495104,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 20804701312,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 20448119936,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 20439198848,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 20957940992,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 20958010624,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 20958211968,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 20957940864,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 20958211328,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 20958211456,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 20958080256,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 20976037760,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 21485858688,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 21330530176,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 21179535232,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 21333749632,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 20993871744,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 21332635520,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 21484744576,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 21178421120,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 21332627328,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "qkv": {
+        "offset": 20976045952,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "gate": {
+        "offset": 20967124864,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 2048,
+        "rows": 4096,
+        "experts": 0
+      },
+      "alpha": {
+        "offset": 21485867008,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "beta": {
+        "offset": 21485936640,
+        "bytes": 69632,
+        "type": 8,
+        "columns": 2048,
+        "rows": 32,
+        "experts": 0
+      },
+      "ssm_out": {
+        "offset": 21486137984,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "ssm_a": {
+        "offset": 21485866880,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_dt": {
+        "offset": 21486137344,
+        "bytes": 128,
+        "type": 0,
+        "columns": 32,
+        "rows": 1,
+        "experts": 0
+      },
+      "ssm_norm": {
+        "offset": 21486137472,
+        "bytes": 512,
+        "type": 0,
+        "columns": 128,
+        "rows": 1,
+        "experts": 0
+      },
+      "conv": {
+        "offset": 21486006272,
+        "bytes": 131072,
+        "type": 0,
+        "columns": 4,
+        "rows": 8192,
+        "experts": 0
+      }
+    },
+    {
+      "attn_norm": {
+        "offset": 21496166016,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "post_norm": {
+        "offset": 22016014976,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "gate_inp": {
+        "offset": 21860686464,
+        "bytes": 2097152,
+        "type": 0,
+        "columns": 2048,
+        "rows": 256,
+        "experts": 0
+      },
+      "gate_exps": {
+        "offset": 21709691520,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "up_exps": {
+        "offset": 21863905920,
+        "bytes": 589824,
+        "type": 12,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 256
+      },
+      "down_exps": {
+        "offset": 21524028032,
+        "bytes": 720896,
+        "type": 13,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 256
+      },
+      "gate_shexp": {
+        "offset": 21862791808,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "up_shexp": {
+        "offset": 22014900864,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "down_shexp": {
+        "offset": 21708577408,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 512,
+        "rows": 2048,
+        "experts": 0
+      },
+      "gate_inp_shexp": {
+        "offset": 21862783616,
+        "bytes": 8192,
+        "type": 0,
+        "columns": 2048,
+        "rows": 1,
+        "experts": 0
+      },
+      "q": {
+        "offset": 21505087104,
+        "bytes": 17825792,
+        "type": 8,
+        "columns": 2048,
+        "rows": 8192,
+        "experts": 0
+      },
+      "k": {
+        "offset": 21495050880,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "v": {
+        "offset": 21522913920,
+        "bytes": 1114112,
+        "type": 8,
+        "columns": 2048,
+        "rows": 512,
+        "experts": 0
+      },
+      "o": {
+        "offset": 21496174208,
+        "bytes": 8912896,
+        "type": 8,
+        "columns": 4096,
+        "rows": 2048,
+        "experts": 0
+      },
+      "q_norm": {
+        "offset": 21522912896,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      },
+      "k_norm": {
+        "offset": 21496164992,
+        "bytes": 1024,
+        "type": 0,
+        "columns": 256,
+        "rows": 1,
+        "experts": 0
+      }
+    }
+  ],
+  "vocab": 248320,
+  "max_row": 8192,
+  "role_end": 22016023168,
+  "tensors": 733,
+  "unreferenced": [],
+  "header_sha256": "ae2935bb11bf6fe5722597030551da2855caef131d4a50a28d6141c1ac72b913"
+}
