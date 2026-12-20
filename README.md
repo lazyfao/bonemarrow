@@ -6,7 +6,7 @@
 
 **Boot straight into a language model.** BoneMarrow turns an old x86-64 machine into a local AI terminal. It boots from UEFI and runs inference on the CPU. No operating system, GPU or cloud service required.
 
-**How do you run a 71 GiB model on a server with 64 GiB of RAM?** You don’t load it all at once. The model chooses which parts it needs for each token. BoneMarrow fetches just the missing parts and keeps them in memory for reuse.
+**Run a model larger than your RAM.** BoneMarrow keeps the full model on NVMe. For each token, it loads only the experts it needs and reuses the ones already in memory. Our goal is to fit the cache to the RAM you have, so you can choose a model by what it can do.
 
 Got an old server or a retired workstation? Put it back to work. The tokens come slowly, but **slow is better than nothing** when you can run a 122-billion-parameter model on hardware you already own.
 
@@ -16,9 +16,11 @@ Got an old server or a retired workstation? Put it back to work. The tokens come
 
 **Boot from USB. Stream the model from NVMe.** For Qwen3.5-122B you’ll need:
 
-- An x86-64 CPU with **AVX2, FMA, F16C and XSAVE**. Plan on **64 GB of RAM** (about 41 GiB free at boot).
+- An x86-64 CPU with **AVX2, FMA, F16C and XSAVE**.
 - 64-bit UEFI with a working watchdog, graphics at 1024×768 or higher and a keyboard that works in the firmware menu. The unsigned build requires Secure Boot off.
 - A FAT32 USB stick and a spare NVMe SSD with **512-byte logical sectors**. Use an empty drive or an empty GPT partition, at least **77 GB** in size and visible to UEFI. Writing the model overwrites that target.
+
+**Before preparing a drive**, check the memory footprint of your build. The current 122B build reserves about 41 GiB at boot for shared weights, working memory and a fixed cache of 6,400 experts. The full model occupies 71 GiB on NVMe.
 
 Check the CPU flags and sector size from Linux without writing anything. Look for `nvme` under `TRAN` and `512` under `LOG-SEC`:
 
@@ -56,9 +58,7 @@ Copy `BOOTX64.EFI` and `OFL.txt` from `build/physical122/` into `EFI/BOOT/` on t
 
 ## How it works
 
-The engine is written in **C and x86-64 assembly**. It takes advantage of how a *mixture of experts* model works: each token needs only a fraction of the model’s weights.
-
-In Qwen3.5-122B, each of the 48 layers chooses **8 of 256 experts** for the current token. BoneMarrow keeps the shared weights in RAM and reserves space for 6,400 of the model’s 12,288 routed experts.
+The engine is written in **C and x86-64 assembly**. Qwen3.5-122B is a *mixture of experts* model. Each of its 48 layers chooses **8 of 256 experts** per token. That’s 384 expert selections per token out of 12,288 possible experts.
 
 When a selected expert is missing, the engine reads its three matrices from a raw NVMe image using UEFI Block I/O. It checks the weights against SHA-256 digests before using them. The engine locates each matrix by its byte offset, without a filesystem. Once the cache fills, the least recently used expert makes room for the next one.
 
