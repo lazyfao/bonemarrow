@@ -12,7 +12,7 @@ Got an old server or a retired workstation? Put it back to work. The tokens come
 
 **BoneMarrow is in active development.** If you’re into x86 assembly, UEFI or NVMe streaming, [join us](https://github.com/lazyfao/bonemarrow/issues). Help us get the first word on screen sooner.
 
-**What’s new: [Qwen3.8-Flash-Next](docs/FLASH_NEXT.md).** We ran **103.69 GiB of weights on a 64 GiB server**. The larger model read less from NVMe and finished the coding task in **73.62 seconds**, down from 98.72 with Qwen3.5-122B. [Compare the two runs](#bare-metal-benchmark).
+**What’s new: [Qwen3.8-Flash-Next](docs/FLASH_NEXT.md).** We ran **103.69 GiB of weights on a 64 GiB server**. The larger model read less from NVMe and finished the [coding task](#bare-metal-benchmark) in **73.62 seconds** versus 98.72 for Qwen3.5-122B.
 
 Already running Qwen3.5? Keep your model drive and build commands. Flash-Next is a separate, opt-in EFI build. Both builds [choose a read mode at boot](docs/PHYSICAL.md#how-reads-are-chosen).
 
@@ -20,12 +20,12 @@ Already running Qwen3.5? Keep your model drive and build commands. Flash-Next is
 
 **Boot from USB. Stream the model from NVMe.** Choose one physical build:
 
-| Model | Raw image | Build | Setup |
-|---|---:|---|---|
-| Qwen3.5-122B-A10B · `Q4_K_M` | 71.28 GiB | `make physical122` | [122B guide](docs/PHYSICAL.md) or steps below |
-| Qwen3.8-Flash-Next · `UD-Q4_K_XL` | 103.69 GiB | `make physical-next` | [Flash-Next guide](docs/FLASH_NEXT.md) · [Qwen Community License](profiles/next/Qwen-LICENSE) |
+| Model and setup guide | Quantization | Raw image | Build |
+|---|---|---:|---|
+| [Qwen3.5-122B-A10B](docs/PHYSICAL.md) | `Q4_K_M` | 71.28 GiB | `make physical122` |
+| [Qwen3.8-Flash-Next](docs/FLASH_NEXT.md) | `UD-Q4_K_XL` | 103.69 GiB | `make physical-next` |
 
-**For Flash-Next, follow its own guide.** It uses four separately aligned shards, not the 122B importer. Writing either image over the other will destroy the existing model.
+**For Flash-Next, follow its [own guide](docs/FLASH_NEXT.md) and review the [Qwen Community License](profiles/next/Qwen-LICENSE).** It uses four separately aligned shards, not the 122B importer. Writing either image over the other will destroy the existing model.
 
 For Qwen3.5-122B you’ll need:
 
