@@ -392,8 +392,15 @@ static U session(System *st,int *display){
     if(mw_stream_bind(&stream,&provider,&config,(void*)area[WORK],area_bytes[WORK]))return MW_EFI_ERROR(2);
     alive();
     if(unwatched)return broken();
+    /* Probe high memory if present. Each sample starts 192 bytes into a
+     * sector like the expert planes, so direct interiors need not be page aligned. */
+    B *sample=config.part[0];
+    for(unsigned i=0;i<MW_STREAM_PARTS&&config.part_count[i];i++){
+        B *last=config.part[i]+(config.part_count[i]-1)*config.slot_bytes;
+        if((uintptr_t)last>(uintptr_t)sample)sample=last;
+    }
     if(area_bytes[WINDOW]==MW_SOURCE_WINDOW&&
-       mw_source_choose(&source,m->head.offset,config.part[0],config.slot_bytes))return broken();
+       mw_source_choose(&source,m->head.offset,sample,config.slot_bytes))return broken();
     /* Every fixed byte is read and its digest matched before any use. */
     if(mw_stream_load(&stream))return broken();
     alive();

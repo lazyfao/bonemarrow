@@ -30,7 +30,7 @@ enum { MW_SMALL, MW_WIDE, MW_QUEUE, MW_DIRECT, MW_DIRECT_QUEUE, MW_MODES };
 enum { MW_SOURCE_OK, MW_SOURCE_NONE, MW_SOURCE_AMBIGUOUS, MW_SOURCE_FIRMWARE };
 typedef struct {
     MwEfiBlock *block;
-    uint8_t *window;   /* caller's page-aligned MW_SOURCE_WINDOW bytes below 4 GiB */
+    uint8_t *window;   /* page aligned below 4 GiB; 128 KiB minimum, MW_SOURCE_WINDOW to tune */
     U bytes;           /* image length rounded up to whole sectors */
     U last_block;
     U error;           /* first refusal or firmware status. Latched: no retry */

@@ -152,7 +152,7 @@ int MW_ABI mw_source_read(void *context,U off,void *dst,U n){
     return s->error!=0;
 }
 
-/* Compare firmware paths before using any model data. The first empty slot
+/* Compare firmware paths before using any model data. One empty slot
  * holds two copies of each sample; none of them populates the cache. Use
  * alternating order, compare bytes outside timing, prefer simpler on ties. */
 int mw_source_choose(MwSource *s,U off,void *slot,U room){
