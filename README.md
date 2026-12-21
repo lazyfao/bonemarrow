@@ -12,6 +12,8 @@ Got an old server or a retired workstation? Put it back to work. The tokens come
 
 **BoneMarrow is in active development.** If you’re into x86 assembly, UEFI or NVMe streaming, [join us](https://github.com/lazyfao/bonemarrow/issues). Help us get the first word on screen sooner.
 
+**What’s new: faster NVMe reads.** BoneMarrow now tests read modes at boot. On our dual Xeon, it picked 512 KiB reads and finished the same coding task in **98.72 seconds instead of 115.65**. [How the reader chooses](docs/PHYSICAL.md#how-reads-are-chosen) · [Benchmark](#bare-metal-benchmark)
+
 ## Get it running
 
 **Boot from USB. Stream the model from NVMe.** For Qwen3.5-122B you’ll need:
@@ -66,7 +68,7 @@ UEFI MP Services lets the boot processor share matrix rows with the other availa
 
 ## Bare-metal benchmark
 
-We typed the same prompt into two builds on a Lenovo server with two Xeon E5-2680 v4 processors, 64 GiB of RAM and a WD Blue SN5100 NVMe SSD. Both ran Qwen3.5-122B-A10B `Q4_K_M` directly from UEFI. The new build used **all 56 hardware threads across 28 physical cores** for matrix work.
+We typed the same prompt into three builds on a Lenovo server with two Xeon E5-2680 v4 processors, 64 GiB of RAM and a WD Blue SN5100 NVMe SSD. All ran Qwen3.5-122B-A10B `Q4_K_M` directly from UEFI. Both multicore builds used **all 56 hardware threads across 28 physical cores** for matrix work.
 
 > Python: implement gcd(a,b) with Euclid for signed integers and zeros. Only code, no fences.
 
@@ -81,15 +83,16 @@ def gcd(a, b):
     return a
 ```
 
-The two answers matched and passed **10/10 tests**, including negative inputs and `(0, 0)`.
+All three answers matched and passed **10/10 tests**, including negative inputs and `(0, 0)`.
 
-| Same 40-token answer | Single CPU | Adaptive RAM + 56 threads |
-|---|---:|---:|
-| First code on screen | 355.10 s | **67.39 s** |
-| Complete answer | 648.07 s | **115.65 s** |
-| Decode | 0.13 tok/s | **0.80 tok/s** |
+| Same 40-token answer | Single CPU | Alpha 1 · 56 threads | New reader · 56 threads |
+|---|---:|---:|---:|
+| First code on screen | 355.10 s | 67.39 s | **56.09 s** |
+| Complete answer | 648.07 s | 115.65 s | **98.72 s** |
+| Decode | 0.13 tok/s | 0.80 tok/s | **0.91 tok/s** |
+| Weight reads | 609 MiB/s | 764 MiB/s | **1,207 MiB/s** |
 
-That’s **5.6× faster** on this request, not a general scaling factor. Each run started with an empty expert cache. Times exclude startup. See the [actual screens, cache sizes and test conditions](docs/PHYSICAL.md#tested-on-hardware).
+The new reader delivered weights **58% faster** and cut total response time by **14.6%** versus Alpha 1. One run per build, empty expert cache, startup excluded. The meter measures useful bytes during reads, not peak SSD bandwidth. See the [screens and test conditions](docs/PHYSICAL.md#tested-on-hardware).
 
 [llm.asm](https://github.com/alesha-pro/llm.asm) inspired the bare-metal approach and contributed math and tokenizer routines. [BigMoeOnEdge](https://github.com/Helldez/BigMoeOnEdge) inspired on-demand expert loading.
 

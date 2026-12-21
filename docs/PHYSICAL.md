@@ -133,6 +133,12 @@ What firmware does next is its own choice: the next boot entry, its menu or a sh
 
 ## Tested on hardware
 
+### Adaptive NVMe reads
+
+On 21 December 2026 the same Lenovo and raw model ran the ordinary `make physical122` build (EFI SHA-256 `27bb039abff642e37de0a201be314c30fd47aa8d9666891dee83bc1245aed588`). Boot samples measured 858 MiB/s at 128 KiB and 1,575 MiB/s at 512 KiB. Firmware produced no usable rate for the queued or direct modes on this machine. BoneMarrow chose synchronous 512 KiB reads through the low-memory buffer. No model conversion or drive rewrite was needed.
+
+The two 56-thread builds each read 34.88 GiB for the [same request](../README.md#bare-metal-benchmark). Read time fell from 46.74 to 29.58 seconds, or 764 to 1,207 MiB/s. First code appeared after 56.09 seconds instead of 67.39. The new build finished in 98.72 seconds at a displayed 0.91 tokens/s during decode. The same 40-token function passed all ten cases unedited. These are separate cold-cache runs a day apart, not a comparison of every internal score or a guarantee on other firmware.
+
 ### Adaptive memory and 56 hardware threads
 
 On 20 December 2026 we booted the ordinary `make physical122` application from USB on the same Lenovo RD450X as the single-core test below. The EFI binary had SHA-256 `d49e6e5a1635159386fc946c8eacb48ad92a1049a7fbdac2b36e635592248ae6`. The same verified raw 122B model was on the WD. Three earlier builds returned before the editor appeared. The third exposed the uniformly clear health flags described above. No question was submitted on those boots.
