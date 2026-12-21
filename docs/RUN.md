@@ -1,6 +1,8 @@
 # Build and run
 
-Use a disposable VM on an x86-64 Linux host. The launchers never write a disk device. Use ordinary local files, not a physical drive, passthrough, a shared VM disk or a partition. Do not put a BoneMarrow VM image on a USB stick or your system boot volume. The build for a real machine is a different image with its own instructions: [Physical machine](PHYSICAL.md).
+**Booting a physical machine?** Follow [Qwen3.8-Flash-Next](FLASH_NEXT.md#build-without-writing-a-device) or [Qwen3.5-122B](PHYSICAL.md). Flash-Next is a physical UEFI build only. It does not use the Qwen3.5 importer or launchers below.
+
+This guide covers the **Qwen3.5 35B and 122B virtual builds**. Use a disposable VM on an x86-64 Linux host. The launchers never write a disk device. Use ordinary local files, not a physical drive, passthrough, a shared VM disk or a partition. Do not put a BoneMarrow VM image on a USB stick or your system boot volume.
 
 ## 1. Preview first
 

@@ -1,5 +1,7 @@
 # Physical machine: 122B
 
+**Installing Qwen3.8-Flash-Next?** Use the [Flash-Next instructions](FLASH_NEXT.md#build-without-writing-a-device). Both models use the hardware and Debian packages below, but Flash-Next has its own tokenizer, four-shard image and EFI build. The `122.raw` commands on this page are for Qwen3.5 only.
+
 BoneMarrow runs as one x86-64 UEFI application. Firmware reads the drive, supplies graphics and keyboard input, and starts the other processors. Boot services stay active until BoneMarrow returns to firmware.
 
 **Experimental.** The [hardware results](#tested-on-hardware) below cover one machine. Check the CPU counter during your first request to see how many processors actually took part.

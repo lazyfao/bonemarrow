@@ -1,5 +1,7 @@
 # Qwen3.8-Flash-Next on bare metal
 
+[Build the image](#build-without-writing-a-device) · [Install and boot](#install-and-boot) · [First conversation](#first-conversation)
+
 `make physical-next` builds a separate experimental UEFI application for the [Unsloth UD-Q4_K_XL files](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q4_K_XL). It does not change `make physical122` or accept arbitrary Qwen4 models. No weights ship here. Read the [Qwen Community License 1.0](../profiles/next/Qwen-LICENSE), including its commercial-use conditions, before downloading. Keep the notice with all copies. The EFI also embeds it.
 
 ## Tested on hardware
@@ -24,11 +26,15 @@ These are two turns in one session. A separate CPU check compared the first two 
 
 ## Build without writing a device
 
-Use the [hardware checklist and Debian build dependencies](PHYSICAL.md#what-you-need). For this profile allow at least **112 GB on a spare NVMe target** and about **225 GB of separate working space** for the downloads and raw image. Use a filesystem that supports large files. Download all four numbered GGUF files from the pinned directory above into `UD-Q4_K_XL/`. The first shard contains metadata, including the tokenizer. No Qwen3.5 files are needed.
+Use the `main` branch. Check the [hardware requirements](PHYSICAL.md#what-you-need) and install the [Debian 13 packages](PHYSICAL.md#1-build), then return here **before** the Qwen3.5 tokenizer step. Allow at least **112 GB on a spare NVMe target** and about **225 GB of separate working space** for the downloads and raw image. Use a local filesystem that supports large files and hard links, such as ext4.
 
-From a fresh checkout, run these commands in the same Bash shell. Stop on any error. If the Python environment already exists, just activate it.
+After reviewing the [model license](../profiles/next/Qwen-LICENSE), download all four [UD-Q4_K_XL shards](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q4_K_XL) into `UD-Q4_K_XL/` in the source directory. Keep their original filenames. The small first shard contains the tokenizer. No Qwen3.5 files are needed.
+
+Run this block in Bash from a fresh checkout. It creates a new **regular file**, not a merged GGUF. Each shard keeps its own header and ends with zero padding to a 4,096-byte boundary. Do not use the 122B importer. The example refuses to overwrite an existing image. If interrupted, don’t use the partial output.
 
 ```bash
+(
+set -e
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
@@ -38,11 +44,6 @@ mkdir -p build/next-input
 cp profiles/next/* build/next-input/
 cp "$1" build/next-input/shard1.header
 python3 -B tools/next_codec.py --source build/next-input --out build/next-codec
-```
-
-Create a new **regular file**, not a merged GGUF. Each shard keeps its own header and ends with zero padding to a 4,096-byte boundary. Do not use the 122B importer. The following example refuses to overwrite a file. If interrupted, don’t use the partial output.
-
-```bash
 python3 - "$@" <<'PY'
 import shutil, sys
 from pathlib import Path
@@ -57,21 +58,51 @@ with open('build/next.raw', 'xb') as out:
 PY
 python3 -B tools/next_storage.py --headers build/next-input --image build/next.raw --out build/next-input/manifest.bin
 make physical-next
+)
 ```
 
-The image occupies **111,334,662,144 bytes**. Check the four printed `sha256` values against the pinned files on Hugging Face. The build checks the manifest digest before linking. Both the manifest and codec steps require new output paths. If you already have a verified image, skip assembly and use its path with `--image`. To build from the downloads alone, replace `--image build/next.raw` with `--shards "$@"`; that produces the manifest, **not** the raw image.
+The image occupies **111,334,662,144 bytes**. Check the four printed `sha256` values against the pinned files on Hugging Face. The build checks the manifest digest before linking.
+
+**Rebuilding?** The recipe requires fresh paths for `build/next-codec/`, `build/next.raw` and `build/next-input/manifest.bin`. If the codec and manifest are already verified, run only `make physical-next`. If you already have a verified image, skip the Python assembly block and use its path with `--image`. To build from the downloads alone, replace `--image build/next.raw` with `--shards "$@"` inside the recipe; that produces the manifest, **not** the raw image.
 
 ## Install and boot
 
-**Writing the image destroys data on the selected target.** Use only a verified empty, unused NVMe drive or GPT partition with 512-byte logical sectors. Never use the system disk or overwrite a model you want to keep. Follow the [target and backup checks](PHYSICAL.md#2-put-the-model-on-the-drive). For the default, zero-offset build, use `build/next.raw` instead of `build/122.raw` and **111334662144** instead of **76536964608** for the readback comparison. Stop on any mismatch. Decline any prompt to initialize or format the model drive.
+**Writing the image destroys data on the selected target.** Use only an empty, unused NVMe drive or GPT partition with 512-byte logical sectors that UEFI can see. Never use your system disk, your only copy of the model or a target containing Qwen3.5. Keep a tested backup on another drive. Check the serial number, partition, capacity in bytes and mount points:
+
+```sh
+lsblk -b -o NAME,MODEL,SERIAL,SIZE,TRAN,LOG-SEC,MOUNTPOINTS
+```
+
+Unmounting alone is not enough. Check for swap, RAID, LVM, boot and other dependencies. If unsure, stop. For a **fresh, zero-offset installation**, replace the example with the stable path of your verified spare partition. The checks below cannot tell whether you chose the right device.
+
+```sh
+target=/dev/disk/by-id/nvme-EXAMPLE-part1
+test -b "$target" &&
+  test "$(stat -c %s build/next.raw)" = 111334662144 &&
+  test "$(sudo blockdev --getss "$target")" = 512 &&
+  test "$(sudo blockdev --getsize64 "$target")" -ge 111334662144 &&
+  sudo dd if=build/next.raw of="$target" bs=4M conv=nocreat,fsync status=progress &&
+  sudo blockdev --flushbufs "$target" &&
+  sudo cmp -n 111334662144 build/next.raw "$target" &&
+  echo 'Readback matched'
+```
+
+Stop unless you see `Readback matched`. Decline any prompt to initialize or format the model drive. The EFI application expects exactly one matching target.
 
 Copy `build/physical-next/BOOTX64.EFI` and its adjacent `OFL.txt` to `EFI/BOOT/` on a separate FAT32 USB stick. Include `profiles/next/Qwen-LICENSE`. If the stick already boots Qwen3.5, keep its original executable and name the new one `NEXT.EFI` instead. Use the one-time UEFI boot menu or select `NEXT.EFI` from the firmware file browser. Wait for **Ready** before typing. The build selects the model; there is no in-session switch.
 
 **Reproducing the test layout:** the Lenovo already had a 122B image at zero. We placed the new image at an offset of 80 GiB and built with `make physical-next BASE_BYTES=85899345920` (EFI SHA-256 `97c4c8c56de53006dc22ade64270d8fde95387331c39f3f344452ce94570be73`). This is not a required offset. The default build reads from byte zero of the target. The test used a verified raw image, not the regular-file assembly example above.
 
+## First conversation
+
+At **Ready**, check the console says `Qwen3.8 / Flash-Next`. Type `Python: implement gcd(a,b) with Euclid for signed integers and zeros. Only code, no fences.` Press **Enter**. Without clearing, ask `What does your function return for gcd(-54, 24)?` The expected answer is `6`.
+
+**Esc** stops a reply. `/clear` starts a new conversation without emptying the expert cache. `/quit` returns to firmware. This build allows 2,048 positions for the conversation and 128 selections per reply, including the stop token.
+
 ## Checks
 
 ```
+. .venv/bin/activate
 python3 -B tests/next_math.py
 python3 -B tests/next_reference_test.py
 python3 -B tests/next_storage.py
