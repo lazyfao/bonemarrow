@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
- * Exact prepared Qwen3.5 byte-BPE profile; no allocation, normalization,
+ * Prepared qwen35 byte-BPE profile; no allocation, normalization,
  * model state, firmware or I/O. Accessible nonoverlapping caller spans.
  */
 #ifndef MW_TOKENIZER_H

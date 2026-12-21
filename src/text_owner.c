@@ -9,9 +9,16 @@
 #include "text_math.h"
 #include "bulk_memory.h"
 
+#ifdef MW_FLASH_NEXT
+enum { HIDDEN = 2560, STREAMS = 4, WIDTH = STREAMS * HIDDEN, RANK = 320, PLE_EOS = 248044 };
+/* The QSA budget covers all complete four-token groups and includes the tail. */
+_Static_assert(MW_CONTEXT_MAX <= 2048, "longer contexts require sparse attention selection");
+static const uint16_t BN[] = {[0] = 1, [7] = 32, [8] = 32, [12] = 256, [13] = 256, [14] = 256};
+static const uint16_t BB[] = {[0] = 4, [7] = 24, [8] = 34, [12] = 144, [13] = 176, [14] = 210};
+#else
 static const uint16_t BN[15] = {[0] = 1, [8] = 32, [12] = 256, [13] = 256, [14] = 256};
 static const uint16_t BB[15] = {[0] = 4, [8] = 34, [12] = 144, [13] = 176, [14] = 210};
-
+#endif
 static uint64_t stride(const MwRole *r)
 {
     return (uint64_t)r->columns / BN[r->type] * BB[r->type];
@@ -51,7 +58,16 @@ static int MW_ABI op_matvec(void *p)
 static int MW_ABI op_rms(void *p)
 {
     RmsArg *a = p;
+#ifdef MW_FLASH_NEXT
+    for (unsigned j = 0; j < WIDTH; j += a->n) {
+        int rc = mw_rmsnorm(a->out + j, a->x + j, a->w + j, a->n, a->eps);
+        if (rc)
+            return rc;
+    }
+    return 0;
+#else
     return mw_rmsnorm(a->out, a->x, a->w, a->n, a->eps);
+#endif
 }
 static int MW_ABI op_silu(void *p)
 {
@@ -101,9 +117,18 @@ static int MW_ABI op_embed(void *p)
 static int MW_ABI op_residual(void *p)
 {
     MwText *t = p;
+#ifdef MW_FLASH_NEXT
+    for (unsigned c = 0; c < STREAMS; c++) {
+        int rc = mw_moe_accumulate(t->streams + c * HIDDEN, t->mo, HIDDEN, mw_hc_injection(t->inject[c]));
+        if (rc)
+            return rc;
+    }
+    return 0;
+#else
     for (uint32_t i = 0; i < t->m->h; i++)
         t->r[i] = t->x[i];
     return mw_moe_accumulate(t->r, t->mo, t->m->h, 1.0f);
+#endif
 }
 static int MW_ABI op_select(void *p)
 {
@@ -117,19 +142,40 @@ static int MW_ABI op_select(void *p)
 static int MW_ABI op_finish(void *p)
 {
     MwText *t = p;
+#ifdef MW_FLASH_NEXT
+    /* r remains zero. The FFN result is injected into each residual separately. */
+    int rc = mw_moe_finish(t->r, t->mix, t->sv, t->mo, t->m->h, t->one[0]);
+    return rc ? rc : op_residual(t);
+#else
     return mw_moe_finish(t->r, t->mix, t->sv, t->x, t->m->h, t->one[0]);
+#endif
 }
+/* Keep the released 3.5 loop separate so its tested firmware rebuilds exactly. */
+#ifdef MW_FLASH_NEXT
+static int conv_silu(MwText *t, float *x, float *state, uint32_t channels)
+{
+    for (uint32_t i = 0; i < channels; i++)
+        for (uint32_t tap = 0; tap < 4; tap++)
+            t->cw[tap * channels + i] = t->craw[i * 4 + tap];
+    int rc = mw_conv4_step(x, state, t->cw, channels);
+    return rc ? rc : mw_silu_mul(x, t->ones, channels);
+}
+#endif
 static int MW_ABI op_linear(void *p)
 {
     MwText *t = p;
     const MwTextModel *m = t->m;
-    uint32_t C = (2 * m->hk + m->hv) * 128, kd = m->hk * 128, i, h;
+    uint32_t C = (2 * m->hk + m->hv) * 128, kd = m->hk * 128, h;
     float *S = t->rec + (uint64_t)t->cur * m->hv * 16384;
     float *st = t->conv + (uint64_t)t->cur * 3 * C;
     int rc;
     if ((rc = mw_gdn_parameters(t->al, t->be, t->sa, t->sd, m->hv)))
         return rc;
-    for (i = 0; i < C; i++) {
+#ifdef MW_FLASH_NEXT
+    if ((rc = conv_silu(t, t->qkv, st, C)))
+        return rc;
+#else
+    for (uint32_t i = 0; i < C; i++) {
         for (uint32_t tap = 0; tap < 4; tap++)
             t->cw[(uint64_t)tap * C + i] = t->craw[(uint64_t)i * 4 + tap];
     }
@@ -137,6 +183,7 @@ static int MW_ABI op_linear(void *p)
         return rc;
     if ((rc = mw_silu_mul(t->qkv, t->ones, C))) /* SiLU AFTER raw conv */
         return rc;
+#endif
     if ((rc = mw_gdn_normalize(t->qkv, m->hk, m->eps)))
         return rc;
     for (h = 0; h < m->hv; h++) {
@@ -151,7 +198,11 @@ static int MW_ABI op_linear(void *p)
         if ((rc = mw_rmsnorm(t->y + h * 128, t->y + h * 128, t->sn, 128, m->eps)))
             return rc;
     }
+#ifdef MW_FLASH_NEXT
+    return mw_sigmoid_mul(t->y, t->z, m->hv * 128);
+#else
     return mw_silu_mul(t->z, t->y, m->hv * 128);
+#endif
 }
 static int MW_ABI op_full(void *p)
 {
@@ -248,7 +299,11 @@ static int linear(MwText *t, const MwLayerRoles *L)
         (rc = vec(t, &L->ssm_norm, t->sn)) || (rc = vec(t, &L->conv, t->craw)) ||
         (rc = run(t, op_linear, t)))
         return rc;
+#ifdef MW_FLASH_NEXT
+    return project(t, &L->ssm_out, 0, t->y, t->mo);
+#else
     return project(t, &L->ssm_out, 0, t->z, t->mo);
+#endif
 }
 static int full(MwText *t, const MwLayerRoles *L)
 {
@@ -289,13 +344,116 @@ static int expert(MwText *t, const MwRole *g, const MwRole *u, const MwRole *d,
         return rc;
     return project(t, d, e, t->eg, out);
 }
+#ifdef MW_FLASH_NEXT
+/* GGUF stores folded gammas. Each stream has its own RMS denominator. */
+static int group_norm(MwText *t, const MwRole *w, const float *x, float *out)
+{
+    RmsArg a = {out, x, t->w, HIDDEN, t->m->eps};
+    int rc = vec(t, w, t->w);
+    return rc ? rc : run(t, op_rms, &a);
+}
+static int MW_ABI op_low(void *p)
+{
+    MwText *t = p;
+    for (unsigned i = 0; i < RANK; i++)
+        t->low[i] *= 0.25f;
+    return mw_silu_mul(t->low, t->ones, RANK);
+}
+static int MW_ABI op_mix(void *p)
+{
+    MwText *t = p;
+    int rc = mw_sigmoid_mul(t->normed, t->weights, WIDTH);
+    if (rc)
+        return rc;
+    for (unsigned i = 0; i < HIDDEN; i++) {
+        float *v = t->normed + i;
+        t->nx[i] = (v[0] + v[HIDDEN] + v[2*HIDDEN] + v[3*HIDDEN]) * 0.25f;
+    }
+    return 0;
+}
+static int mixer(MwText *t, const MwMixer *a)
+{
+    int rc;
+    if ((rc = group_norm(t, &a->norm, t->streams, t->normed)) ||
+        (rc = project(t, &a->down, 0, t->normed, t->low)) ||
+        (rc = run(t, op_low, t)) ||
+        (rc = project(t, &a->up, 0, t->low, t->weights)) ||
+        (a->inject.bytes && (rc = project(t, &a->inject, 0, t->normed, t->inject))))
+        return rc;
+    return run(t, op_mix, t);
+}
+static int MW_ABI op_ple_decode(void *p)
+{
+    MwText *t = p;
+    for (unsigned i = 0; i < 16; i++)
+        if (mw_ple_decode(t->packed + 90*i, t->x + 160*i))
+            return MW_TEXT_ARITH;
+    return 0;
+}
+static int MW_ABI op_ple_gate(void *p)
+{
+    MwText *t = p;
+    for (unsigned j = 0; j < WIDTH; j += HIDDEN) {
+        float s = mw_dot_avx2(t->weights + j, t->normed + j, HIDDEN);
+        float g = mw_ple_gate(s * 0.01976423537605237f); /* 1/sqrt(2560) */
+        for (unsigned i = 0; i < HIDDEN; i++)
+            t->weights[j+i] = t->mo[i] * g;
+    }
+    return 0;
+}
+static int MW_ABI op_ple_conv(void *p)
+{
+    MwText *t = p;
+    /* Dilation three: each phase keeps its last three normalized values. */
+    float *state = t->ple_state + (t->pos % 3) * 3 * WIDTH;
+    int rc = conv_silu(t, t->normed, state, WIDTH);
+    if (rc)
+        return rc;
+    for (unsigned i = 0; i < WIDTH; i++)
+        t->weights[i] += t->normed[i];
+    return mw_moe_accumulate(t->streams, t->weights, WIDTH, 1.0f);
+}
+static int ple(MwText *t, uint32_t token)
+{
+    const MwTextModel *m = t->m;
+    uint32_t last = t->pos ? t->history[0] : PLE_EOS;
+    uint32_t older = t->pos >= 2 && last != PLE_EOS ? t->history[1] : PLE_EOS;
+    uint64_t hash = token * m->multiplier[0] ^ last * m->multiplier[1];
+    int rc;
+    for (unsigned i = 0; i < 16; i++) {
+        if (i == 8)
+            hash ^= older * m->multiplier[2];
+        uint64_t row = m->offset[i] + hash % m->modulus[i];
+        if ((rc = get(t, m->ple_embd.offset + row * 90, t->packed + i * 90, 90)))
+            return rc;
+    }
+    t->history[0] = token;
+    t->history[1] = last;
+    if ((rc = run(t, op_ple_decode, t)) ||
+        (rc = project(t, &m->ple_key, 0, t->x, t->weights)) ||
+        (rc = project(t, &m->ple_value, 0, t->x, t->mo)) ||
+        (rc = group_norm(t, &m->ple_key_norm, t->weights, t->weights)) ||
+        (rc = group_norm(t, &m->ple_query_norm, t->streams, t->normed)) ||
+        (rc = run(t, op_ple_gate, t)) ||
+        (rc = group_norm(t, &m->ple_conv_norm, t->weights, t->normed)) ||
+        (rc = vec(t, &m->ple_conv, t->craw)))
+        return rc;
+    return run(t, op_ple_conv, t);
+}
+#endif
 static int ffn(MwText *t, const MwLayerRoles *L, uint32_t layer)
 {
     const MwTextModel *m = t->m;
-    RmsArg n = {t->nx, t->r, t->w, m->h, m->eps};
     int rc;
-    if ((rc = vec(t, &L->post_norm, t->w)) || (rc = run(t, op_rms, &n)) ||
-        (rc = project(t, &L->gate_inp, 0, t->nx, t->sc)) || (rc = run(t, op_select, t)))
+#ifdef MW_FLASH_NEXT
+    if ((rc = mixer(t, &L->ffn)))
+        return rc;
+#else
+    RmsArg n = {t->nx, t->r, t->w, m->h, m->eps};
+    if ((rc = vec(t, &L->post_norm, t->w)) || (rc = run(t, op_rms, &n)))
+        return rc;
+#endif
+    if ((rc = project(t, &L->gate_inp, 0, t->nx, t->sc)) || (rc = run(t, op_select, t)))
         return rc;
     for (uint32_t j = 0; j < m->used; j++) {
         uint32_t e = t->ids[j];
@@ -322,12 +480,22 @@ static int step(MwText *t, uint32_t token, int scores)
     if ((rc = get(t, m->embd.offset + (uint64_t)token * s, t->packed, s)) ||
         (rc = run(t, op_embed, t)) || (rc = run(t, op_rope, t)))
         return rc;
+#ifdef MW_FLASH_NEXT
+    for (unsigned j = 0; j < WIDTH; j += HIDDEN)
+        mw_bulk_copy(t->streams + j, t->x, HIDDEN * sizeof(float));
+#endif
     for (uint32_t i = 0; i < m->layers; i++) {
         const MwLayerRoles *L = m->layer + i;
+#ifdef MW_FLASH_NEXT
+        t->cur = t->slot[i];
+        if ((i == 1 && (rc = ple(t, token))) || (rc = mixer(t, &L->attn)))
+            return rc;
+#else
         RmsArg n = {t->nx, t->x, t->w, m->h, m->eps};
         t->cur = t->slot[i];
         if ((rc = vec(t, &L->attn_norm, t->w)) || (rc = run(t, op_rms, &n)))
             return rc;
+#endif
         rc = linear_layer(m, i) ? linear(t, L) : full(t, L);
         if (rc)
             return rc;
@@ -336,9 +504,14 @@ static int step(MwText *t, uint32_t token, int scores)
     }
     if (!scores)
         return 0; /* The complete trunk/state/routes were consumed above. */
+#ifdef MW_FLASH_NEXT
+    if ((rc = mixer(t, &m->output)))
+        return rc;
+#else
     RmsArg f = {t->nx, t->x, t->w, m->h, m->eps};
     if ((rc = vec(t, &m->out_norm, t->w)) || (rc = run(t, op_rms, &f)))
         return rc;
+#endif
     return project(t, &m->head, 0, t->nx, t->logits); /* untied head: row tiles */
 }
 
@@ -348,6 +521,10 @@ static int role_ok(const MwTextModel *m, uint64_t P, const MwRole *r, int f32,
 {
     if (r->type > 14 || !BN[r->type] || (f32 && r->type))
         return 0;
+#ifdef MW_FLASH_NEXT
+    if (r->type == 7 && !e)
+        return 0;
+#endif
     if (r->columns != c || r->rows != n || r->experts != e || c % BN[r->type])
         return 0;
     uint64_t s = stride(r), k = e ? e : 1;
@@ -356,6 +533,33 @@ static int role_ok(const MwTextModel *m, uint64_t P, const MwRole *r, int f32,
     return r->offset <= m->file_bytes && r->bytes * k <= m->file_bytes - r->offset;
 }
 #define R(r, f, c, n, e) role_ok(m, P, r, f, c, n, e)
+#ifdef MW_FLASH_NEXT
+static int mixer_ok(const MwTextModel *m, uint64_t P, const MwMixer *a, int output)
+{
+    return R(&a->norm, 1, WIDTH, 1, 0) && R(&a->down, 0, WIDTH, RANK, 0) &&
+           R(&a->up, 0, RANK, WIDTH, 0) &&
+           (output ? !a->inject.bytes : R(&a->inject, 0, WIDTH, STREAMS, 0));
+}
+static int next_ok(const MwTextModel *m, uint64_t P)
+{
+    const MwRole *e = &m->ple_embd;
+    if (m->h != HIDDEN || m->layers != 48 || m->vocab != 248320 || m->hk != 16 || m->hv != 48 ||
+        m->interval != 4 || m->dim != 256 || m->nq != 24 || m->nkv != 2 || m->rot != 64 ||
+        m->experts != 512 || m->used != 10 || m->inter != 640 || m->shared != 640 ||
+        P < 16*90 || e->type != 20 || e->columns != 160 || e->rows != 320001536 ||
+        e->experts || e->bytes != 90ull * e->rows || e->offset > m->file_bytes ||
+        e->bytes > m->file_bytes - e->offset)
+        return 0;
+    for (unsigned i = 0; i < 16; i++)
+        if (!m->modulus[i] || m->offset[i] >= e->rows || m->modulus[i] > e->rows - m->offset[i] ||
+            (i && m->offset[i] < m->offset[i-1] + m->modulus[i-1]))
+            return 0;
+    return mixer_ok(m, P, &m->output, 1) && R(&m->ple_key, 0, HIDDEN, WIDTH, 0) &&
+           R(&m->ple_value, 0, HIDDEN, HIDDEN, 0) && R(&m->ple_conv, 1, 4, WIDTH, 0) &&
+           R(&m->ple_key_norm, 1, WIDTH, 1, 0) && R(&m->ple_query_norm, 1, WIDTH, 1, 0) &&
+           R(&m->ple_conv_norm, 1, WIDTH, 1, 0);
+}
+#endif
 static int model_ok(const MwTextModel *m, uint32_t ctx, uint64_t P)
 {
     if (!m || !m->layer || !ctx || ctx > MW_CONTEXT_MAX || !P || P > MW_TEXT_PACKED_MAX)
@@ -364,7 +568,7 @@ static int model_ok(const MwTextModel *m, uint32_t ctx, uint64_t P)
         !m->vocab || m->vocab > 248320 || !m->nq || m->nq > 32 || !m->nkv ||
         m->nq % m->nkv || !m->dim || m->dim > 256 || m->dim % 32 || !m->rot ||
         m->rot > m->dim || m->rot % 16 || !m->interval || !m->hk || m->hk > m->hv ||
-        m->hv > 64 || m->hv % m->hk || !m->experts || m->experts > 256 || !m->used ||
+        m->hv > 64 || m->hv % m->hk || !m->experts || m->experts > MW_MOE_MAX || !m->used ||
         m->used > m->experts || m->used > 64 || !m->inter || m->inter % 8 ||
         m->inter > 16384 || !m->shared || m->shared % 8 || m->shared > 16384)
         return 0;
@@ -374,13 +578,23 @@ static int model_ok(const MwTextModel *m, uint32_t ctx, uint64_t P)
         return 0;
     uint32_t H = m->h, C = (2 * m->hk + m->hv) * 128, I = 128 * m->hv, E = m->experts;
     uint32_t QD = m->nq * m->dim, KD = m->nkv * m->dim;
-    if (!R(&m->embd, 0, H, m->vocab, 0) || !R(&m->head, 0, H, m->vocab, 0) ||
-        !R(&m->out_norm, 1, H, 1, 0))
+    if (!R(&m->embd, 0, H, m->vocab, 0) || !R(&m->head, 0, H, m->vocab, 0))
+        return 0;
+#ifdef MW_FLASH_NEXT
+    if (!next_ok(m, P))
+#else
+    if (!R(&m->out_norm, 1, H, 1, 0))
+#endif
         return 0;
     for (uint32_t i = 0; i < m->layers; i++) {
         const MwLayerRoles *L = m->layer + i;
-        if (!R(&L->attn_norm, 1, H, 1, 0) || !R(&L->post_norm, 1, H, 1, 0) ||
-            !R(&L->gate_inp, 0, H, E, 0) || !R(&L->gate_exps, 0, H, m->inter, E) ||
+#ifdef MW_FLASH_NEXT
+        if (!mixer_ok(m, P, &L->attn, 0) || !mixer_ok(m, P, &L->ffn, 0))
+#else
+        if (!R(&L->attn_norm, 1, H, 1, 0) || !R(&L->post_norm, 1, H, 1, 0))
+#endif
+            return 0;
+        if (!R(&L->gate_inp, 0, H, E, 0) || !R(&L->gate_exps, 0, H, m->inter, E) ||
             !R(&L->up_exps, 0, H, m->inter, E) || !R(&L->down_exps, 0, m->inter, H, E) ||
             !R(&L->gate_shexp, 0, H, m->shared, 0) || !R(&L->up_shexp, 0, H, m->shared, 0) ||
             !R(&L->down_shexp, 0, m->shared, H, 0) || !R(&L->gate_inp_shexp, 0, H, 1, 0))
@@ -423,12 +637,22 @@ static uint64_t carve(MwText *t, const MwTextModel *m, uint32_t ctx, uint64_t P,
     } while (0)
     TAKE(rec, float, lin * m->hv * 16384);
     TAKE(conv, float, lin * 3 * C);
+#ifdef MW_FLASH_NEXT
+    TAKE(ple_state, float, 9 * WIDTH);
+    TAKE(history, uint32_t, 2);
+#endif
     TAKE(kv, uint16_t, fl * 2 * KD * ctx);
     if (b)
         t->state_bytes = at; /* state is the prefix [0,at) */
     TAKE(packed, uint8_t, P);
     TAKE(x, float, H); TAKE(nx, float, H); TAKE(mo, float, H); TAKE(r, float, H);
-    TAKE(mix, float, H); TAKE(ev, float, H); TAKE(sv, float, H); TAKE(w, float, H);
+    TAKE(mix, float, H); TAKE(ev, float, H); TAKE(sv, float, H);
+#ifdef MW_FLASH_NEXT
+    TAKE(w, float, WIDTH); TAKE(streams, float, WIDTH); TAKE(normed, float, WIDTH);
+    TAKE(weights, float, WIDTH); TAKE(low, float, RANK); TAKE(inject, float, STREAMS);
+#else
+    TAKE(w, float, H);
+#endif
     TAKE(qkv, float, C); TAKE(ones, float, C); TAKE(cw, float, 4 * C); TAKE(craw, float, 4 * C);
     TAKE(z, float, I); TAKE(y, float, I);
     TAKE(al, float, m->hv); TAKE(be, float, m->hv); TAKE(sa, float, m->hv); TAKE(sd, float, m->hv);

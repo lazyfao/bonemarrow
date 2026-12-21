@@ -4,7 +4,7 @@ HOST = gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc
 PREVIEW = build/preview/BOOTX64.EFI
 UI = tests/local_fixture.c src/local_chat.c src/local_screen.c src/nvme_profile.c src/nvme_platform.c
 
-.PHONY: all preview run test console-check chat35 chat122 check-chat physical122 check-physical check-physical122
+.PHONY: all preview run test console-check chat35 chat122 check-chat physical122 check-physical check-physical122 physical-next check-next-storage
 .DELETE_ON_ERROR:
 all: preview
 preview: $(PREVIEW)
@@ -54,3 +54,10 @@ check-physical:
 	$(PYTHON) -B tests/physical.py
 check-physical122: physical122
 	$(PYTHON) -B tests/physical.py --image build/physical122/BOOTX64.EFI
+
+# Flash Next reads its image BASE_BYTES into the drive. The headers and manifest stay in build/next-input.
+BASE_BYTES ?= 0
+physical-next:
+	$(PYTHON) -B tools/physical.py next --base-bytes $(BASE_BYTES)
+check-next-storage:
+	$(PYTHON) -B tests/next_storage.py

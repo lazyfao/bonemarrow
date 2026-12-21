@@ -19,6 +19,30 @@ static float sigmoid(float x) {
     double e=exp_model_argument(x>=0 ? -(double)x : (double)x);
     return (float)(x>=0 ? 1.0/(1.0+e) : e/(1.0+e));
 }
+#ifdef MW_FLASH_NEXT
+int mw_ple_decode(const uint8_t row[90], float out[160]) {
+    static const int8_t levels[16]={-127,-104,-83,-65,-49,-35,-22,-10,1,13,25,38,53,69,89,113};
+    for (unsigned b=0;b<5;b++,row+=18,out+=32) {
+        float d=_cvtsh_ss(row[0] | (row[1]<<8));
+        if (!isfinite(d)) return -2;
+        for (unsigned i=0;i<16;i++) {
+            out[i]=d*levels[row[2+i]&15];
+            out[16+i]=d*levels[row[2+i]>>4];
+        }
+    }
+    return 0;
+}
+float mw_ple_gate(float s) {
+    if (!isfinite(s)) return s;
+    if (!s) return 0.5f;
+    float mag=s<0 ? -s : s;
+    float root=_mm_cvtss_f32(_mm_sqrt_ss(_mm_set_ss(mag<1e-6f ? 1e-6f : mag)));
+    return sigmoid(s<0 ? -root : root);
+}
+float mw_hc_injection(float logit) {
+    return 2.0f*sigmoid(logit*0.25f);
+}
+#endif
 static float softplus(float t) {
     if (t>20.0f) return t;
     double e=exp_model_argument((double)t);

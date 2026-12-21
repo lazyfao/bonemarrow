@@ -118,12 +118,17 @@ int MW_ABI mw_stream_bind(MwStreamRead *r,MwStreamSource *c,const MwStreamConfig
     const MwTextModel *m=cfg->model;
     U x=(U)(uintptr_t)work,self=(U)(uintptr_t)r,file=c->logical_bytes;
 #ifdef MW_EFI_STREAM
-    if(!m||!m->layer||!m->layers||m->layers>MW_TEXT_MAX_LAYERS||!m->experts||m->experts>256||m->file_bytes!=file||
+    if(!m||!m->layer||!m->layers||m->layers>MW_TEXT_MAX_LAYERS||!m->experts||m->experts>MW_STREAM_MAX_EXPERTS||m->file_bytes!=file||
        !cfg->spans||!cfg->span_count||cfg->span_count>MW_STREAM_MAX_SPANS||!cfg->fixed_sha||!cfg->expert_sha||
        cfg->window||cfg->fixed_bytes||cfg->part_slots||!cfg->slot_bytes||(cfg->slot_bytes&63)||
        cfg->slot_bytes>(UINT64_C(1)<<32)||!cfg->slots||cfg->slots>(U)m->layers*m->experts||
        cfg->slots>MW_STREAM_MAX_KEYS||cfg->pinned>cfg->span_count||(!cfg->stage&&cfg->pinned<cfg->span_count))
         return MW_STREAM_RANGE;
+#ifdef MW_FLASH_NEXT
+    const MwStreamSpan *table=&cfg->table;
+    if(table->bytes&&(!cfg->table_sha||!cfg->stage||table->offset>file||table->bytes>file-table->offset||
+       (table->bytes-1)/MW_STREAM_BLOCK>=UINT32_MAX))return MW_STREAM_RANGE;
+#endif
     /* Used cache parts first and summing to slots, then extents, the stage,
      * the workspace, the transfer window and r: all disjoint. */
     U at_[MW_STREAM_PARTS+MW_STREAM_EXTENTS+4],n_[MW_STREAM_PARTS+MW_STREAM_EXTENTS+4],slots=0;
@@ -148,7 +153,7 @@ int MW_ABI mw_stream_bind(MwStreamRead *r,MwStreamSource *c,const MwStreamConfig
     }
 #else
     U w=(U)(uintptr_t)cfg->window;
-    if(!m||!m->layer||!m->layers||m->layers>MW_TEXT_MAX_LAYERS||!m->experts||m->experts>256||m->file_bytes!=c->logical_bytes||
+    if(!m||!m->layer||!m->layers||m->layers>MW_TEXT_MAX_LAYERS||!m->experts||m->experts>MW_STREAM_MAX_EXPERTS||m->file_bytes!=c->logical_bytes||
        !cfg->spans||!cfg->span_count||cfg->span_count>MW_STREAM_MAX_SPANS||!cfg->fixed_sha||!cfg->expert_sha||
        !w||(w&63)||!cfg->fixed_bytes||(cfg->fixed_bytes&63)||!cfg->slot_bytes||(cfg->slot_bytes&63)||
        !cfg->slots||cfg->slots>(U)m->layers*m->experts||cfg->slot_bytes>(UINT64_C(1)<<32)||
@@ -186,6 +191,9 @@ int MW_ABI mw_stream_bind(MwStreamRead *r,MwStreamSource *c,const MwStreamConfig
             const MwRole *e=role(m->layer+i,k);
             if(!e->bytes||e->bytes>MW_NVM_MAX_READ||e->experts!=m->experts||e->offset>file||
                e->bytes*m->experts>file-e->offset)return MW_STREAM_RANGE;
+#if defined(MW_EFI_STREAM) && defined(MW_FLASH_NEXT)
+            if(table->bytes&&overlaps(table->offset,table->bytes,e->offset,e->bytes*m->experts))return MW_STREAM_RANGE;
+#endif
 #ifdef MW_STREAM_SHA7
             if(e->bytes<7)return MW_STREAM_RANGE; /* no empty segment */
 #endif
@@ -207,6 +215,9 @@ int MW_ABI mw_stream_bind(MwStreamRead *r,MwStreamSource *c,const MwStreamConfig
         end=s->offset+s->bytes;
 #ifdef MW_EFI_STREAM
         if(s->bytes>(UINT64_C(1)<<40))return MW_STREAM_RANGE;
+#ifdef MW_FLASH_NEXT
+        if(table->bytes&&overlaps(table->offset,table->bytes,s->offset,s->bytes))return MW_STREAM_RANGE;
+#endif
 #endif
         for(uint32_t j=0;j<m->layers;j++)for(unsigned k=0;k<3;k++){
             const MwRole *e=role(m->layer+j,k);
@@ -396,12 +407,24 @@ static B *miss(MwStreamRead *r,uint32_t layer,uint32_t expert){
     return base;
 }
 #ifdef MW_EFI_STREAM
+/* The digest chunk c of streamed span i must have. Index span_count is the
+ * table, whose digests are linked into the image. */
+static const B *chunk_sha(const MwStreamRead *r,U i,uint32_t c){
+#ifdef MW_FLASH_NEXT
+    if(i==r->config.span_count)return r->config.table_sha+(U)c*32;
+#endif
+    return r->chunk_sha[r->chunk_at[i]-1+c];
+}
 /* Part of a streamed span: read the chunks it touches into the half of the
  * stage not lent most recently and match each against the verified load. */
 static const B *staged(MwStreamRead *r,U i,U within,U n){
     const MwStreamConfig *cfg=&r->config;const MwStreamSpan *s=cfg->spans+i;
-    if(n>MW_STREAM_LEND){fail(r,MW_STREAM_RANGE);return NULL;}
-    const uint32_t c0=(uint32_t)(within/MW_STREAM_CHUNK),count=(uint32_t)((within+n-1)/MW_STREAM_CHUNK)-c0+1;
+    U chunk=MW_STREAM_CHUNK,lend=MW_STREAM_LEND;
+#ifdef MW_FLASH_NEXT
+    if(i==cfg->span_count){s=&cfg->table;chunk=lend=MW_STREAM_BLOCK;}
+#endif
+    if(n>lend){fail(r,MW_STREAM_RANGE);return NULL;}
+    const uint32_t c0=(uint32_t)(within/chunk),count=(uint32_t)((within+n-1)/chunk)-c0+1;
     unsigned h=0;
     while(h<2&&!(r->staged[h][0]==i+1&&c0>=r->staged[h][1]&&c0+count<=r->staged[h][1]+r->staged[h][2]))h++;
     if(h==2){
@@ -409,8 +432,8 @@ static const B *staged(MwStreamRead *r,U i,U within,U n){
         r->staged[h][0]=0;
         B *base=cfg->stage+h*MW_STREAM_STAGE_HALF+(s->offset&63),seen[MW_STREAM_LEND/MW_STREAM_CHUNK+1][32];
         MwStreamHash item[MW_STREAM_LEND/MW_STREAM_CHUNK+1];
-        const U first=(U)c0*MW_STREAM_CHUNK;
-        U bytes=(U)count*MW_STREAM_CHUNK;
+        const U first=(U)c0*chunk;
+        U bytes=(U)count*chunk;
         if(bytes>s->bytes-first)bytes=s->bytes-first;
 #if defined(MW_LOCAL_CHAT) && defined(MW_PHASE3)
         U start=mw_chat_ticks();
@@ -423,18 +446,18 @@ static const B *staged(MwStreamRead *r,U i,U within,U n){
         else r->turn_read_ticks+=end-start;
 #endif
         for(uint32_t k=0;k<count;k++){
-            const U at=(U)k*MW_STREAM_CHUNK;
-            item[k]=(MwStreamHash){base+at,bytes-at<MW_STREAM_CHUNK?bytes-at:MW_STREAM_CHUNK,seen[k]};
+            const U at=(U)k*chunk;
+            item[k]=(MwStreamHash){base+at,bytes-at<chunk?bytes-at:chunk,seen[k]};
         }
         int bad=hash_all(r,item,count);
-        for(uint32_t k=0;k<count&&!bad;k++)bad=!same(seen[k],r->chunk_sha[r->chunk_at[i]-1+c0+k]);
+        for(uint32_t k=0;k<count&&!bad;k++)bad=!same(seen[k],chunk_sha(r,i,c0+k));
         if(bad){fail(r,MW_STREAM_INTEGRITY);return NULL;}
         if(bytes>UINT64_MAX-r->read_bytes||bytes>UINT64_MAX-r->staged_bytes){fail(r,MW_STREAM_OVERFLOW);return NULL;}
         r->read_bytes+=bytes;r->staged_bytes+=bytes;
         r->staged[h][0]=(uint32_t)i+1;r->staged[h][1]=c0;r->staged[h][2]=count;
     }
     r->staged_last=h;
-    return cfg->stage+h*MW_STREAM_STAGE_HALF+(s->offset&63)+(within-(U)r->staged[h][1]*MW_STREAM_CHUNK);
+    return cfg->stage+h*MW_STREAM_STAGE_HALF+(s->offset&63)+(within-(U)r->staged[h][1]*chunk);
 }
 #endif
 static const B *locate(MwStreamRead *r,U off,U n){
@@ -456,6 +479,12 @@ static const B *locate(MwStreamRead *r,U off,U n){
 #endif
         }
     }
+#if defined(MW_EFI_STREAM) && defined(MW_FLASH_NEXT)
+    if(off>=cfg->table.offset&&off-cfg->table.offset<cfg->table.bytes){
+        if(n>cfg->table.bytes-(off-cfg->table.offset)){fail(r,MW_STREAM_RANGE);return NULL;}
+        return staged(r,cfg->span_count,off-cfg->table.offset,n);
+    }
+#endif
     for(uint32_t layer=0;layer<m->layers;layer++){
         U at=0;
         for(unsigned k=0;k<3;k++){

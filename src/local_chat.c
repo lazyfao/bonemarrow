@@ -226,6 +226,8 @@ static void heading(void){
     box(x+21,y+1,1,24,EDGE);
 #ifdef MW_LOCAL_FIXTURE
     write_at(x+42,y+19,label,COPPER,"Fixture replay  /  No model");
+#elif defined(MW_FLASH_NEXT)
+    write_at(x+42,y+19,label,ICE,"Qwen3.8 / Flash-Next");
 #elif defined(MW_STREAM122)
     write_at(x+42,y+19,label,ICE,"Qwen3.5  /  122B-A10B");
 #else
@@ -357,7 +359,11 @@ static void guide(void){
 #else
     write_at(64,483,small,MUTED,"NVMe weights: expert data / time in guest reads this turn. Excludes RAM hits, padding and startup.");
 #endif
+#ifdef MW_FLASH_NEXT
+    write_at(64,513,small,MUTED,"2048 positions include formatting. Each reply uses up to 128 selections, including the stop.");
+#else
     write_at(64,513,small,MUTED,"2048 positions include formatting. Each reply uses up to 512 selections, including the stop.");
+#endif
 }
 static void transcript(void){
     box(0,TOP,1024,536-TOP,PAPER);

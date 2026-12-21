@@ -1,6 +1,6 @@
 # What ran, and what to reproduce
 
-For the interactive USB boot and physical NVMe test, see [Tested on hardware](PHYSICAL.md#tested-on-hardware). The earlier comparisons below use different builds.
+For the interactive USB boots and physical NVMe results, see [Qwen3.5-122B](PHYSICAL.md#tested-on-hardware) and [Qwen3.8-Flash-Next](FLASH_NEXT.md#tested-on-hardware). The earlier comparisons below use different builds.
 
 ## A model larger than its host's RAM
 

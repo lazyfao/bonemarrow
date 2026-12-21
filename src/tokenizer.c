@@ -3,6 +3,9 @@
  * The separate per-piece merge leaf retains its original MIT notice.
  */
 #include "tokenizer.h"
+#ifdef MW_FLASH_NEXT
+#include "next_chat.h"
+#endif
 typedef uint64_t U;typedef uint32_t I;typedef uint8_t B;
 _Static_assert(sizeof(void*)==8 && sizeof(U)==8 && sizeof(MwTokenMerge)==16 && sizeof(MwTokenRange)==16,"AMD64 prepared codec ABI");
 static U aligned(U x){return (x+63)&~UINT64_C(63);}
@@ -153,3 +156,53 @@ int MW_TOK_ABI mw_tokenizer_piece(const MwTokenizer *t,I id,unsigned display_spe
     if(t->types[id]==5||(t->types[id]==3&&!display_special))n=0;
     *piece=t->pool+t->offsets[id];*bytes=n;return 0;
 }
+
+#ifdef MW_FLASH_NEXT
+int MW_TOK_ABI mw_next_chat_encode(const MwTokenizer *t,const B *line,
+                                  unsigned bytes,unsigned has_history,MwTokenWork *w){
+    static const char boundary[]="<|im_end|>\n";
+    static const char start[]="<|im_start|>user\n";
+    static const char end[]="<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
+    B frame[256+sizeof boundary+sizeof start+sizeof end];
+    if(!w)return MW_TOK_REFUSED;
+    w->count=0;
+    if(!t||!line||!bytes||bytes>256||has_history>1)return MW_TOK_REFUSED;
+
+    /* Match the template's trim on the user text and validate every scalar. */
+    unsigned first=bytes,last=0;
+    for(unsigned at=0;at<bytes;){
+        I cp,n;
+        if(scalar(line+at,bytes-at,&cp,&n))return MW_TOK_UTF8;
+        if(!(flags(t,cp)&8)&&!(cp>=0x1c&&cp<=0x1f)){
+            if(first==bytes)first=at;
+            last=at+n;
+        }
+        at+=n;
+    }
+    if(!last)return MW_TOK_REFUSED;
+
+    unsigned k=0;
+    if(has_history)for(unsigned i=0;i<sizeof boundary-1;i++)frame[k++]=boundary[i];
+    for(unsigned i=0;i<sizeof start-1;i++)frame[k++]=start[i];
+    for(unsigned i=first;i<last;i++)frame[k++]=line[i];
+    for(unsigned i=0;i<sizeof end-1;i++)frame[k++]=end[i];
+    int rc=mw_tokenizer_encode(t,frame,k,1,w);
+    if(rc)return rc;
+
+    /* Only this function may supply template markers. */
+    static const I tags[]={MW_NEXT_IM_END,MW_NEXT_IM_START,MW_NEXT_IM_END,
+                           MW_NEXT_IM_START,MW_NEXT_THINK,MW_NEXT_THINK_END};
+    unsigned next=1-has_history;
+    for(unsigned i=0;i<w->count;i++){
+        if(w->ids[i]<MW_TOK_BASE)continue;
+        if(next==sizeof tags/sizeof *tags||w->ids[i]!=tags[next]){
+            w->count=0;
+            return MW_TOK_REFUSED;
+        }
+        next++;
+    }
+    if(next==sizeof tags/sizeof *tags)return MW_TOK_OK;
+    w->count=0;
+    return MW_TOK_REFUSED;
+}
+#endif

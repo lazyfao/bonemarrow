@@ -48,8 +48,15 @@ typedef MwNvme MwStreamSource;
 #if defined(MW_STREAM_SHA7) && !defined(MW_STREAM_PARALLEL_HASH) && !defined(MW_EFI_STREAM)
 #error "seven-way hashing requires parallel hashing"
 #endif
+#ifdef MW_FLASH_NEXT
+#define MW_STREAM_MAX_SPANS 2048u
+#define MW_STREAM_MAX_EXPERTS 512u
+#else
 #define MW_STREAM_MAX_SPANS 1024u
-#define MW_STREAM_MAX_KEYS (MW_TEXT_MAX_LAYERS*256u)
+#define MW_STREAM_MAX_EXPERTS 256u
+#endif
+#define MW_STREAM_MAX_KEYS (MW_TEXT_MAX_LAYERS*MW_STREAM_MAX_EXPERTS)
+_Static_assert(MW_STREAM_MAX_KEYS<0xffffu,"16-bit cache keys and slots");
 #ifdef MW_EFI_STREAM
 /* As many separate allocations as a fragmented memory map is worth following. */
 #define MW_STREAM_MAX_CHUNKS 8192u
@@ -89,6 +96,14 @@ typedef struct {
     struct { uint8_t *at; uint64_t bytes; } extent[MW_STREAM_EXTENTS];
     uint64_t pinned;
     uint8_t *stage;                /* MW_STREAM_STAGE_BYTES */
+#ifdef MW_FLASH_NEXT
+    /* A table too large to load or keep: outside the spans and their chain.
+     * Each use reads the MW_STREAM_BLOCKs it touches into the stage like a
+     * streamed span and matches them against table_sha, which is linked into
+     * the image. A request is at most MW_STREAM_BLOCK bytes. bytes 0: none. */
+    MwStreamSpan table;
+    const uint8_t *table_sha;      /* [ceil(table.bytes/MW_STREAM_BLOCK)][32] */
+#endif
 #endif
 } MwStreamConfig;
 typedef struct {
@@ -123,6 +138,7 @@ typedef struct {
 } MwStreamRead;
 #ifdef MW_EFI_STREAM
 #define MW_STREAM_CHUNK (UINT64_C(1)<<20)
+#define MW_STREAM_BLOCK (UINT64_C(128)<<10) /* = BLOCK in tools/next_storage.py */
 #define MW_STREAM_LEND MW_TEXT_PACKED_MAX
 /* Any MW_STREAM_LEND bytes touch at most LEND/CHUNK+1 chunks. */
 #define MW_STREAM_STAGE_HALF (MW_STREAM_LEND+MW_STREAM_CHUNK+64u)

@@ -1,2 +1,4 @@
 assets/intro/frames.txt -text whitespace=-blank-at-eol,-blank-at-eof
 assets/intro/colors.rgb binary
+# Embedded verbatim, including upstream line endings and spacing.
+profiles/next/Qwen-LICENSE -text whitespace=cr-at-eol,-blank-at-eol

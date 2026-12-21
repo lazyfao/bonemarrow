@@ -12,6 +12,11 @@
  * Same chat frame, stops, greedy choice, rollback and limits. Keep the lines
  * between the "chat frame" marks identical in both files; tests/physical.py
  * compares them.
+ *
+ * MW_FLASH_NEXT selects Qwen3.8-Flash-Next instead: its own chat frame and
+ * stops from next_chat.h, 512 experts a layer, the first shard's exact header
+ * checked before anything else is read, and the n-gram table verified block
+ * by block as it is used. Everything else is the same loop.
  */
 #include "efi_screen.h"
 #include "efi_workers.h"
@@ -27,6 +32,18 @@
 #include "stream_model.h" /* fixed spans, slot geometry, extent digests */
 #include "row_history.h"  /* expected persistent state size */
 #include "source_model.h" /* tensor count in the image header */
+#ifdef MW_FLASH_NEXT
+#include "next_chat.h"
+#include "image_sha256.h"
+#define USED 10u
+#define EXPERT_SHA mw_stream_expert_sha256
+_Static_assert(MW_REPLY_MAX==128&&MW_CHAT_LIMIT==128,"Flash Next answers end within 128 selections, the stop included");
+#else
+#define USED 8u
+#define EXPERT_SHA mw_stream_expert_sha256[0]
+#endif
+/* The reader samples need 4 MiB in one piece, in whole cache slots. */
+#define SAMPLE_SLOTS ((MW_STREAM_SLOT_BYTES+(4u<<20)-1)/MW_STREAM_SLOT_BYTES)
 #if !defined(MW_EFI_STREAM) || !defined(MW_STREAM122) || !defined(MW_STREAM_SHA7) || !defined(MW_LOCAL_CHAT) || !defined(MW_PHASE3)
 #error "the physical profile is the 122B returning stream with the chat console"
 #endif
@@ -110,14 +127,15 @@ static U take(U n,U *left){
     return e;
 }
 /* Shrink optional allocations on fragmentation. One slot is mandatory,
- * even on a machine that has to stream every fixed span. */
+ * even on a machine that has to stream every fixed span. Where a slot is
+ * shorter than the reader samples, enough of them to hold those. */
 static U weights(MwStreamConfig *c,U left){
     U room[MW_STREAM_EXTENTS]={0},used[MW_STREAM_EXTENTS];
     uint16_t order[MW_STREAM_MAX_SPANS];
-    U e=take(MW_STREAM_SLOT_BYTES,&left);
+    U e=take(SAMPLE_SLOTS*MW_STREAM_SLOT_BYTES,&left);
     if(e)return e;
     c->part[0]=(B*)area[held-1];
-    c->part_count[0]=c->slots=1;
+    c->part_count[0]=c->slots=SAMPLE_SLOTS;
     if((e=take(MW_STREAM_STAGE_BYTES,&left)))return e;
     c->stage=(B*)area[held-1];
     mw_stream_order(c->spans,c->span_count,order);
@@ -167,6 +185,7 @@ static U weights(MwStreamConfig *c,U left){
             c->slots+=n;
         }
     }
+#ifndef MW_FLASH_NEXT /* whose table always passes through the stage */
     if(c->pinned==c->span_count){
         /* The staging allocation itself can hold another expert. */
         c->part[parts]=c->stage;
@@ -174,6 +193,7 @@ static U weights(MwStreamConfig *c,U left){
         c->slots+=MW_STREAM_STAGE_BYTES/c->slot_bytes;
         c->stage=NULL;
     }
+#endif
     U limit=(U)c->model->layers*c->model->experts;
     cap=256;
     while(c->slots<limit&&parts<MW_STREAM_PARTS&&cap){
@@ -216,6 +236,8 @@ static U broken(void){
     if(stream.first_error){stage=L"Expert cache";return MW_EFI_ERROR(21);}
     stage=L"Model arithmetic";return MW_EFI_ERROR(21);
 }
+#ifndef MW_FLASH_NEXT
+#define STOPS stops,5
 /* ---- chat frame: begin ---- */
 static const uint32_t stops[]={248044,248046,248063,248064,248065};
 /* The previous assistant stop wasn't fed. Append the role boundary only
@@ -242,6 +264,31 @@ static int terminal_encode(const B *line,unsigned n){
     return 0;
 }
 /* ---- chat frame: end ---- */
+#else
+#define STOPS mw_next_stops,MW_NEXT_STOP_COUNT
+static int terminal_encode(const B *line,unsigned n){
+    input.capacity=CONTEXT;
+    return mw_next_chat_encode(&codec,line,n,owner.pos!=0,&input);
+}
+/* The first shard is metadata alone. Its exact bytes name the model before
+ * memory is sized or a weight is read. */
+static U header(void){
+    static B room[64u<<10];
+    MwImageHash h={0};
+    B seen[32];
+    for(U at=0;at<MW_SOURCE_HEADER_BYTES;){
+        U n=MW_SOURCE_HEADER_BYTES-at;
+        if(n>sizeof room)n=sizeof room;
+        if(fetch(&source,at,room,n)||mw_image_slice(&h,room,n,at+n==MW_SOURCE_HEADER_BYTES?seen:NULL))return broken();
+        at+=n;
+    }
+    unsigned different=0;
+    for(unsigned i=0;i<32;i++)different|=(unsigned)(seen[i]^mw_source_header_sha256[i]);
+    if(!different)return 0;
+    stage=L"The drive's model header is not the pinned Flash Next header";
+    return MW_EFI_ERROR(27);
+}
+#endif
 static int command(const B *line,unsigned n,const char *cmd){
     unsigned i=0;while(i<n&&cmd[i]&&line[i]==(B)cmd[i])i++;
     return i==n&&!cmd[i];
@@ -279,7 +326,7 @@ static U generate(unsigned limit){
     while(selected<limit){
         if(mw_screen_stop())break;
         MwCycleChoice choice;
-        if(mw_cycle_choose(scores,VOCAB,MW_TOK_ELIGIBLE,stops,5,&choice))return broken();
+        if(mw_cycle_choose(scores,VOCAB,MW_TOK_ELIGIBLE,STOPS,&choice))return broken();
         selected++;
         if(choice.eog){eog=1;break;}
         scores=NULL;routes=NULL;
@@ -349,8 +396,16 @@ static U session(System *st,int *display){
     const MwTextModel *m=&mw_text_model;
     U work=mw_text_bytes(m,CONTEXT,MW_TEXT_PACKED_MAX);
     stage=L"Model tables";
-    if(!work||m->vocab!=VOCAB||m->used!=8||m->layers!=MW_TEXT_MAX_LAYERS||
+#ifdef MW_FLASH_NEXT
+    /* Roles and layout come from two generators over the same headers. */
+    if((uintptr_t)mw_stream_manifest_end-(uintptr_t)mw_stream_manifest_start!=MW_STREAM_MANIFEST_BYTES||
+       MW_STREAM_MANIFEST_BYTES!=32*(1+(U)m->layers*m->experts+(mw_stream_table.bytes+MW_STREAM_BLOCK-1)/MW_STREAM_BLOCK)||
+       mw_stream_table.offset!=m->ple_embd.offset||mw_stream_table.bytes!=m->ple_embd.bytes||
+       !work||m->vocab!=VOCAB||m->used!=USED||m->layers!=MW_TEXT_MAX_LAYERS)return MW_EFI_ERROR(2);
+#else
+    if(!work||m->vocab!=VOCAB||m->used!=USED||m->layers!=MW_TEXT_MAX_LAYERS||
        (U)m->layers*m->experts!=sizeof mw_stream_expert_sha256/32)return MW_EFI_ERROR(2);
+#endif
     area_bytes[WINDOW]=MW_SOURCE_WINDOW;
     stage=L"No memory below 4 GiB for the transfer window";
     U e=reserve(WINDOW+1);
@@ -361,15 +416,28 @@ static U session(System *st,int *display){
     if(e)return e;
     switch(mw_source_bind(&source,bs,(B*)area[WINDOW],m->file_bytes,MW_MODEL_TENSORS)){
     case MW_SOURCE_OK:break;
+#ifdef MW_FLASH_NEXT
+    case MW_SOURCE_NONE:
+        stage=L"No NVMe drive or GPT partition with 512-byte sectors holds the Flash Next image";
+        return MW_EFI_ERROR(14);
+    case MW_SOURCE_AMBIGUOUS:
+        stage=L"More than one drive holds the Flash Next image. Leave one attached";
+        return MW_EFI_ERROR(3);
+#else
     case MW_SOURCE_NONE:
         stage=L"No NVMe drive or GPT partition with 512-byte sectors starts with the 122B image";
         return MW_EFI_ERROR(14);
     case MW_SOURCE_AMBIGUOUS:
         stage=L"More than one drive starts with the 122B image. Leave one attached";
         return MW_EFI_ERROR(3);
+#endif
     default:
         stage=L"Listing drives";return source.error?source.error:MW_EFI_ERROR(3);
     }
+#ifdef MW_FLASH_NEXT
+    mw_chat_boot("Checking the model header...",0);
+    if((e=header()))return e;
+#endif
     mw_chat_boot("Checking processors and memory...",0);
     stage=L"Checking firmware processors";
     if((e=mw_workers_open(bs))){stage=mw_workers_stage();return e;}
@@ -380,8 +448,11 @@ static U session(System *st,int *display){
     static MwStreamConfig config;
     mw_bulk_zero(&config,sizeof config);
     config.model=m;config.spans=mw_stream_spans;config.span_count=MW_STREAM_SPAN_COUNT;
-    config.fixed_sha=mw_stream_fixed_sha256;config.expert_sha=mw_stream_expert_sha256[0];
+    config.fixed_sha=mw_stream_fixed_sha256;config.expert_sha=EXPERT_SHA;
     config.slot_bytes=MW_STREAM_SLOT_BYTES;
+#ifdef MW_FLASH_NEXT
+    config.table=mw_stream_table;config.table_sha=mw_stream_block_sha256;
+#endif
     if((e=take(work,&left))||(e=take(MW_ROW_STATE_BYTES,&left))||
        (e=take(sizeof(MwChatLog),&left))||(e=weights(&config,left)))return e;
     U total=0;
@@ -396,11 +467,12 @@ static U session(System *st,int *display){
      * sector like the expert planes, so direct interiors need not be page aligned. */
     B *sample=config.part[0];
     for(unsigned i=0;i<MW_STREAM_PARTS&&config.part_count[i];i++){
-        B *last=config.part[i]+(config.part_count[i]-1)*config.slot_bytes;
+        if(config.part_count[i]<SAMPLE_SLOTS)continue;
+        B *last=config.part[i]+(config.part_count[i]-SAMPLE_SLOTS)*config.slot_bytes;
         if((uintptr_t)last>(uintptr_t)sample)sample=last;
     }
     if(area_bytes[WINDOW]==MW_SOURCE_WINDOW&&
-       mw_source_choose(&source,m->head.offset,sample,config.slot_bytes))return broken();
+       mw_source_choose(&source,m->head.offset,sample,SAMPLE_SLOTS*config.slot_bytes))return broken();
     /* Every fixed byte is read and its digest matched before any use. */
     if(mw_stream_load(&stream))return broken();
     alive();

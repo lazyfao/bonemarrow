@@ -2,7 +2,7 @@
  * Call mw_numeric_supported first. Valid accessible, disjoint buffers, finite
  * FP32 inputs/intermediates and tested masked round-to-nearest MXCSR with
  * FTZ/DAZ off are caller preconditions, not pointer-memory authentication.
- * No allocation/global scratch. Routing supports 1..256 experts, k<=64.
+ * No allocation/global scratch. Routing supports up to MW_MOE_MAX experts, k<=64.
  * Shape refusals precede writes; an arithmetic/decode refusal may leave
  * partially written scratch/output, which the consumer must not publish.
  */
@@ -10,6 +10,11 @@
 #define MW_GGUF_MATH_H
 #include <stdint.h>
 #include <stddef.h>
+#ifdef MW_FLASH_NEXT
+#define MW_MOE_MAX 512u
+#else
+#define MW_MOE_MAX 256u
+#endif
 struct mw_gguf_matrix {
     uint64_t type, columns, rows, bytes;
     const void *data;
@@ -25,6 +30,9 @@ static inline int mw_gguf_range_layout(const struct mw_gguf_matrix *m,
         !m->rows || m->columns>16384) return -1;
     switch (m->type) {
     case 0: block=1; bb=4; break;
+#ifdef MW_FLASH_NEXT
+    case 7: block=32; bb=24; break;
+#endif
     case 8: block=32; bb=34; break;
     case 12: block=256; bb=144; break;
     case 13: block=256; bb=176; break;

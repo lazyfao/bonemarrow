@@ -10,12 +10,20 @@
  * by their firmware description alone: none of their sectors is read.
  * The header test only selects a drive. It proves nothing about the weights;
  * the stream provider verifies every byte it lends.
+ *
+ * MW_BASE_BYTES, a build parameter, places the image that many bytes into the
+ * namespace or partition instead of at its sector 0. Offsets stay image
+ * relative, and nothing before the base is read.
  */
 #ifndef MW_EFI_SOURCE_H
 #define MW_EFI_SOURCE_H
 #include "efi_firmware.h"
 #include "text_owner.h"
 enum { MW_SOURCE_CHUNK=512u<<10, MW_SOURCE_WINDOW=2*MW_SOURCE_CHUNK };
+#ifndef MW_BASE_BYTES
+#define MW_BASE_BYTES UINT64_C(0)
+#endif
+_Static_assert(!(MW_BASE_BYTES%4096)&&MW_BASE_BYTES<=(UINT64_C(1)<<62),"the image starts on a 4096-byte boundary");
 /* UEFI Block I/O 2, EDK II stable202508 Protocol/BlockIo2.h. */
 typedef struct { void *event; volatile U status; } MwReadToken;
 typedef struct MwBlock2 MwBlock2;
@@ -42,7 +50,7 @@ typedef struct {
     unsigned mode;
     U ticks[MW_MODES]; /* 16 MiB of setup samples each, zero if unavailable */
 } MwSource;
-/* Reads sector 0 of each eligible medium once. Exactly one must carry the
+/* Reads the image's first sector on each eligible medium once. Exactly one must carry the
  * GGUF magic, version 3 and this tensor count, with the same media identity
  * and size before and after the read. Any failure leaves the source unbound. */
 int mw_source_bind(MwSource *,Services *,uint8_t *window,U image_bytes,U tensors);

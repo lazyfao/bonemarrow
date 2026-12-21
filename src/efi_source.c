@@ -47,7 +47,7 @@ int mw_source_bind(MwSource *s,Services *bs,uint8_t *window,U image_bytes,U tens
     if(!s)return MW_SOURCE_FIRMWARE;
     *s=(MwSource){0};
     if(!bs||!bs->locate||!bs->handle||!bs->release||!window||((uintptr_t)window&4095)||
-       !image_bytes||image_bytes>UINT64_MAX-511){s->error=MW_EFI_ERROR(2);return MW_SOURCE_FIRMWARE;}
+       !image_bytes||image_bytes>UINT64_MAX-511-MW_BASE_BYTES){s->error=MW_EFI_ERROR(2);return MW_SOURCE_FIRMWARE;}
     const U bytes=(image_bytes+511)&~UINT64_C(511);
     U count=0;void **list=0;
     U e=bs->locate(2,&block_guid,0,&count,&list);
@@ -61,12 +61,12 @@ int mw_source_bind(MwSource *s,Services *bs,uint8_t *window,U image_bytes,U tens
         void *p=0,*path=0;Geometry before,after;
         /* Everything that is not a large enough 512-byte NVMe namespace or
          * GPT partition is passed over without reading a sector. */
-        if(bs->handle(list[i],&block_guid,&p)||!geometry(p,&before)||before.last_block<bytes/512-1||
+        if(bs->handle(list[i],&block_guid,&p)||!geometry(p,&before)||before.last_block<(MW_BASE_BYTES+bytes)/512-1||
            bs->handle(list[i],&path_guid,&path))continue;
         MwEfiBlock *b=p;
         const int kind=nvme_path(path);
         if(!kind||(kind==2)!=!!b->media->partition)continue;
-        if(((ReadBlocks)b->read)(b,before.media_id,0,512,window)||!geometry(b,&after)||
+        if(((ReadBlocks)b->read)(b,before.media_id,MW_BASE_BYTES/512,512,window)||!geometry(b,&after)||
            after.media_id!=before.media_id||after.last_block!=before.last_block||
            !model_header(window,tensors))continue;
         matches++;handle=list[i];found=b;chosen=before;
@@ -119,8 +119,8 @@ static U transfer(MwSource *s,U off,uint8_t *dst,U n,unsigned mode){
             uint8_t *buf=direct?dst:s->window+i*MW_SOURCE_CHUNK;
             if(queued){
                 s->token[i].status=MW_EFI_NOT_READY;
-                error=s->io2->read(s->io2,s->media_id,off/512,s->token+i,size,buf);
-            }else error=((ReadBlocks)s->block->read)(s->block,s->media_id,off/512,size,buf);
+                error=s->io2->read(s->io2,s->media_id,(MW_BASE_BYTES+off)/512,s->token+i,size,buf);
+            }else error=((ReadBlocks)s->block->read)(s->block,s->media_id,(MW_BASE_BYTES+off)/512,size,buf);
             if(error)break; /* not queued; any earlier token is still ours */
             lane[i]=(Slice){dst,skip,take,direct};
             busy++;dst+=take;off+=take;n-=take;s->sectors+=size/512;

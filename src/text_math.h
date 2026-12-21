@@ -38,4 +38,10 @@ typedef struct {
  * Scores round to F32; weighted values accumulate in F64 then round to F32.
  * This profile is explicit, not universal ggml bit equality. */
 int mw_gqa_attention(const MwAttention *a);
+#ifdef MW_FLASH_NEXT
+/* One 160-element table row. Five IQ4_NL blocks, no alignment or padding. */
+int mw_ple_decode(const uint8_t row[90], float out[160]);
+float mw_ple_gate(float scaled_dot);
+float mw_hc_injection(float logit);
+#endif
 #endif

@@ -3,7 +3,11 @@
 #define MW_LOCAL_CHAT_H
 #include <stdint.h>
 
+#ifdef MW_FLASH_NEXT
+#define MW_REPLY_MAX 128u
+#else
 #define MW_REPLY_MAX 512u
+#endif
 #ifdef MW_STREAM122
 #define MW_CHAT_SLOTS 6400
 #else

@@ -26,4 +26,20 @@ Liberation Fonts 2.1.5. That subset remains under the SIL Open Font License
 1.1. See vendor/console-font/OFL.txt for copyright and terms. Distribute
 the copied OFL.txt with graphical EFI builds. No font binaries are vendored.
 
-The model and tokenizer inputs are separate downloads, not included. The generated chat image contains tokenizer data derived from Qwen/Qwen3.5-2B (Apache-2.0), not the model weights. Retain the upstream license and notices for any redistribution of those data.
+Model weights and tokenizer inputs are separate downloads, not included.
+Qwen3.5 chat images contain tokenizer data derived from Qwen/Qwen3.5-2B
+(Apache-2.0). Retain the upstream license and notices when redistributing.
+
+The optional Qwen3.8-Flash-Next profile uses metadata from Unsloth's
+UD-Q4_K_XL quantization (revision f5d175de2cf7f720d45d6064019a81fcf056e986).
+Qwen materials, including the model and its tokenizer, are subject to the
+Qwen Community License 1.0, not BoneMarrow's Apache license. See
+profiles/next/Qwen-LICENSE for the copyright and permission notice and
+commercial-use conditions. Keep that notice with copies. The Flash-Next
+EFI embeds the notice alongside its tokenizer data.
+
+The Flash-Next reference tests implement the equations in Hugging Face
+Transformers' modeling_qwen4_exp.py (Copyright 2026 The Qwen Team and
+The HuggingFace Inc. team, Apache-2.0) in scalar C and Python rather than
+PyTorch. GGUF layout conventions follow llama.cpp. The optional decoder
+test compiles functions from a user-supplied ggml checkout, not bundled here.
