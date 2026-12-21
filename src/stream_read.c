@@ -2,6 +2,9 @@
 #include "stream_read.h"
 #include "image_sha256.h"
 #include "bulk_memory.h"
+#ifdef MW_EFI_STREAM
+#include "efi_source.h"
+#endif
 #ifdef MW_LOCAL_CHAT
 #include "local_chat.h"
 #endif
@@ -106,7 +109,8 @@ int MW_ABI mw_stream_bind(MwStreamRead *r,MwStreamSource *c,const MwStreamConfig
     if(!r||!c||!cfg||r->ready||r->first_error||r->in_scope||r->calls||r->controller)return MW_STREAM_STATE;
 #ifdef MW_EFI_STREAM
     if(!c->fetch||!c->ctx)return MW_STREAM_STATE;
-    U a=(U)(uintptr_t)c->window,arena_bytes=MW_NVM_BOUNCE_BYTES;
+    U a=(U)(uintptr_t)c->window,arena_bytes=c->window_bytes;
+    if(arena_bytes!=MW_SOURCE_WINDOW&&arena_bytes!=MW_NVM_BOUNCE_BYTES)return MW_STREAM_RANGE;
 #else
     if(!c->initialized||c->failed||c->outstanding||!c->dma_pinned)return MW_STREAM_STATE;
     U a=(U)(uintptr_t)c->arena,arena_bytes=MW_NVM_ARENA_BYTES;

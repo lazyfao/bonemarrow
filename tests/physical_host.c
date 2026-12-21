@@ -42,6 +42,7 @@ static U MW_EFI disk_read(MwEfiBlock *b,uint32_t media,U lba,U bytes,void *buf){
     assert(!stream.in_scope&&d->supported&&media==d->media.media_id);
     assert(bytes&&bytes%512==0&&bytes<=MW_SOURCE_WINDOW&&lba<=d->media.last_block&&
            bytes/512<=d->media.last_block-lba+1);
+    if((uintptr_t)buf>UINT32_MAX)return MW_EFI_ERROR(9);
     assert(!((uintptr_t)buf&4095)&&(uintptr_t)buf<=UINT32_MAX-bytes);
     d->reads++;d->sectors+=bytes/512;
     if(d->reads==d->fail_read)return MW_EFI_ERROR(7);
@@ -78,6 +79,7 @@ static void eject(void){
     drive_count=0;
 }
 static U largest=UINT64_MAX;
+static int narrow;
 static U MW_EFI fw_map(U *size,void *dst,U *key,U *stride,uint32_t *version){
     U map[18]={7,0,0,17,0,0, 4,0,0,5555555,0,0, 7,0,0,budget/4096-outstanding-17,0,0};
     assert(*size>=sizeof map);
@@ -85,6 +87,7 @@ static U MW_EFI fw_map(U *size,void *dst,U *key,U *stride,uint32_t *version){
 }
 static U MW_EFI fw_pages(uint32_t type,uint32_t memory,U pages,U *at){
     assert(memory==2&&pages&&at&&(type==0||(type==1&&*at==UINT32_MAX)));
+    if(type&&narrow&&pages>32)return MW_EFI_ERROR(9);
     if(pages*4096>largest)return MW_EFI_ERROR(14);
     if((outstanding+pages)*4096>budget)return MW_EFI_ERROR(9);
     void *p=mmap(NULL,pages*4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE|(type?MAP_32BIT:0),-1,0);
@@ -276,8 +279,8 @@ static int fake_step(MwText *t,uint32_t token,const float **out,const uint32_t *
          * there is read, checked against the pinned digest and refused. */
         const MwRole *e=&mw_text_model.layer[0].gate_exps;
         if(plan!=WRONG_WEIGHTS)drives[0]->fail_read=drives[0]->swap_read=0;
-        if(plan==READ_ERROR)drives[0]->fail_read=drives[0]->reads+20;
-        if(plan==MEDIA_CHANGE)drives[0]->swap_read=drives[0]->reads+20;
+        if(plan==READ_ERROR)drives[0]->fail_read=drives[0]->reads+6;
+        if(plan==MEDIA_CHANGE)drives[0]->swap_read=drives[0]->reads+6;
         assert(mw_stream_read(&stream,e->offset+5*e->bytes,t->packed,4096)==1);
         return MW_TEXT_READ;
     }
@@ -343,11 +346,12 @@ static void small_image(void){
         MwSource src;MwStreamRead *r=calloc(1,sizeof *r);assert(r);
         assert(mw_source_bind(&src,&services,window,FILE_BYTES,5)==MW_SOURCE_OK&&d->reads==1&&!pools);
         assert(src.bytes==300032&&src.last_block==585&&!src.error);
-        MwStreamSource provider={FILE_BYTES,window,&src,mw_source_read,NULL};
+        MwStreamSource provider={FILE_BYTES,window,&src,mw_source_read,NULL,MW_SOURCE_WINDOW};
         MwStreamConfig c={.model=&model,.spans=spans,.span_count=SPANS,.fixed_sha=fixed_sha,
             .expert_sha=expert_sha[0],.slot_bytes=SLOT,.slots=2,.part={cache,cache+SLOT},
             .part_count={1,1},.extent={{fixed,sizeof fixed}},.pinned=SPANS};
         _Static_assert(sizeof expert_sha==LAYERS*EXPERTS*32,"one digest per expert");
+        assert(mw_stream_bind(r,&provider,&c,window+MW_SOURCE_WINDOW-4096,4096)==MW_STREAM_RANGE);
         assert(!mw_stream_bind(r,&provider,&c,work,sizeof work));
         if(kind==1)d->fail_read=3;
         if(kind==2)d->swap_read=3;
@@ -414,7 +418,7 @@ static void staged_image(void){
     Drive *d=drive(NVME,(END+511)/512,5);d->data=file;d->data_bytes=END;
     MwSource src;
     assert(!mw_source_bind(&src,&services,window,END,5));
-    MwStreamSource provider={END,window,&src,mw_source_read,NULL};
+    MwStreamSource provider={END,window,&src,mw_source_read,NULL,MW_SOURCE_WINDOW};
     MwStreamConfig c={.model=&model,.spans=large,.span_count=2,.fixed_sha=staged_sha,
         .expert_sha=expert_sha[0],.slot_bytes=SLOT,.slots=1,.part={cache},.part_count={1}};
     MwStreamRead *r=calloc(1,sizeof *r);assert(r);
@@ -594,6 +598,7 @@ static void sessions(void){
         /* A later refusal to arm the watchdog ends the conversation at the next step. */
         if(what>MEDIA_CHANGE)refuse_watch=40;
         if(what==WRONG_WEIGHTS)largest=256ull<<20;
+        narrow=what==FULL_IDLE;
         U memory=what==FULL_IDLE?640ull<<20:what==WRONG_WEIGHTS?24*gib:what==MEDIA_CHANGE?96*gib:64*gib;
         U e=run(what>MEDIA_CHANGE?FULL_QUIT:what,memory);
         d=drives[0];
@@ -603,6 +608,7 @@ static void sessions(void){
             assert(!e&&turn==12&&told("session ended")&&!mw_efi_screen_expired());
         }
         if(what==FULL_IDLE){
+            assert(area_bytes[WINDOW]==131072&&!source.ticks[MW_SMALL]);
             /* Fifteen minutes of waits after the last key, the watchdog kept fed, then /quit typed for us. */
             assert(!e&&turn==12&&told("no key for a while")&&mw_efi_screen_expired());
             assert(stalled>=MW_IDLE_SECONDS*UINT64_C(1000000)&&stalled<(MW_IDLE_SECONDS+2)*UINT64_C(1000000));

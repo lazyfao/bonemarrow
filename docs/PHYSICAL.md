@@ -68,12 +68,12 @@ The picture is 1024×768, centred if the firmware mode is larger. If the current
 
 The top line of meters reports what happened on this boot.
 
-- **RAM** shows allocated model, buffer and transcript pages over available MiB. The denominator counts conventional memory in the UEFI memory map after display setup, processor scratch and the 128 KiB transfer window. The numerator includes the transfer window. Neither number is the installed DIMM capacity.
+- **RAM** shows allocated model, buffer and transcript pages over available MiB. The denominator counts conventional memory in the UEFI memory map after display setup, processor scratch and the transfer window. The numerator includes the transfer window. Neither number is the installed DIMM capacity.
 - **Cache** shows occupied slots over allocated slots. One slot holds one expert. **Hits** is the fraction of expert requests served from RAM since boot.
 - **Row CPUs** shows the number of distinct logical processors that completed matrix rows for this request over the number firmware reports enabled. It begins at zero. With multiple participants the label changes to **CPUs async** for a team serving the whole reply or **CPUs sync** for separate blocking calls. A question mark means MP Services was unavailable and only the boot processor can work. This measures participation, not simultaneous occupancy or speedup.
 - **NVMe weights** counts expert reads and any rereads of shared weights this turn. The rate uses time spent reading those bytes through firmware. It excludes cache hits, startup and sector padding.
 
-BoneMarrow leaves a 64 MiB margin in the conventional memory budget. It allocates the model workspace and cancellation checkpoint separately, each needing a contiguous range of about 200 MiB. It also needs the transcript, a two-part staging buffer of about 10 MiB and at least one 5.44 MiB expert slot. The transfer window must fit below 4 GiB. A shortage or severe fragmentation can still prevent startup.
+BoneMarrow leaves a 64 MiB margin in the conventional memory budget. It allocates the model workspace and cancellation checkpoint separately, each needing a contiguous range of about 200 MiB. It also needs the transcript, a two-part staging buffer of about 10 MiB and at least one 5.44 MiB expert slot. The transfer window requests 1 MiB below 4 GiB. If only 128 KiB can be reserved there, the reader stays in the original 128K mode. A shortage or severe fragmentation can still prevent startup.
 
 The allocator tries smaller requests when large ones fail. It packs the smallest shared spans first into up to 64 extents and uses remaining space for whole expert slots across up to 640 parts. Enough RAM can hold all 12,288 experts. Slots fill on demand. A machine with little memory may need repeated reads for almost every matrix.
 
@@ -84,6 +84,16 @@ At startup the boot processor checks each enabled processor’s health and vecto
 On the RD450X, **none** of the 56 enabled processors had the firmware health bit set, including the working boot processor. Only if that indication is uniformly absent does BoneMarrow consider every enabled CPU for a direct test. Each worker must support the vector instructions, compute an exact known Q8 row and restore CPU state. A failed restoration stops startup. Disabled processors and individual health exclusions stay excluded. This is a compatibility decision, not hardware health certification. Startup checks do not count towards the Row CPUs meter.
 
 When firmware accepts nonblocking `StartupAllAPs`, one team serves the reply and returns before the next edit. If firmware refuses nonblocking dispatch after ReadyToBoot, the boot processor computes its range first, then dispatches the other ranges together with a blocking call. This adds firmware overhead, especially on small matrices. The engine waits for every range before reusing weights or output. Cancellation and errors also drain the team before returning any pages.
+
+## How reads are chosen
+
+Before the first question, **Boot MiB/s** compares reads of the same 16 MiB of shared weights into an empty cache slot. The highlighted mode is used for the session. These are short setup samples, not sustained bandwidth or inference measurements. The per-turn NVMe meter replaces them after Enter.
+
+- **128K** and **512K**: synchronous firmware calls of up to 128 or 512 KiB, then a copy from low memory.
+- **Q2**: up to two 512 KiB requests in flight through Block I/O 2 on the selected drive. Firmware may still serialize them. The next read can run while we copy the previous one.
+- **Direct** and **Direct Q2**: 512 KiB synchronous or queued requests with aligned whole sectors read into the final destination where possible. Edges still use a private window. Firmware may copy internally. This is not native controller ownership.
+
+Each of eight 2 MiB samples is read first with the original path as a byte reference, then once per available mode, reversing order on alternate samples. Comparisons are outside timing. A mode must reduce accumulated time by more than 5% to replace the running choice. `--` means no usable rate. The samples are discarded, not credited as model reads. Only a capability refusal during probing can exclude a path. Media changes, device errors, mismatched bytes or failed completions stop the session; model reads never retry. All queued work drains on error before buffers are released. The usual digests still gate every weight.
 
 ## How it ends
 
@@ -96,7 +106,7 @@ What firmware does next is its own choice: the next boot entry, its menu or a sh
 
 ## What it does and does not touch
 
-- **Drives are only read.** The program calls Block I/O `ReadBlocks` and nothing else: no write, flush, reset or controller command. Nothing is saved anywhere, including the conversation.
+- **Drives are only read.** For data transfer the program calls only `ReadBlocks` or `ReadBlocksEx`: no write, flush, reset or controller command. Nothing is saved anywhere, including the conversation.
 - **Weights are verified before use.** The shared weights as a whole at startup, each expert when loaded, against digests compiled into the image. The header test only chooses the drive.
 - **Memory is returned.** Before exit the transfer buffer, model workspace, transcript and prompt tokens are zeroed and the picture is painted over. This is not secure erasure: the last line typed and the public weights stay in memory that firmware may reuse.
 - **Vector controls and x87/SSE state are restored.** Upper YMM halves are volatile under the firmware ABI. Arithmetic runs with interrupts held and AVX state enabled, and the firmware's control registers are put back and compared before any firmware call. A mismatch ends the session.
@@ -116,6 +126,7 @@ What firmware does next is its own choice: the next boot entry, its menu or a sh
 - **Memory and streaming** use simulated firmware maps, including 640 MiB, fragmented 24 GiB, 64 GiB and 96 GiB. Large allocations use sparse address space with synthetic steps. Separate tests read actual synthetic spans, check their digest chain against Python hashlib, hold two unaligned matrices and reject a modified chunk on reread.
 - **Parallel arithmetic** uses concurrent host threads, including 56 with a nonzero boot handle, odd counts, a single CPU, disabled and incompatible processors, blocking dispatch and startup, worker and join faults. Independent kernel counters check row participation and byte comparisons cover Q4, Q5, Q6 and Q8.
 - **Frame identity**: the stops, chat template and marker check are textually the same as in the virtual machine's loop.
+- **Queue tests** use delayed, reverse-order completions, failed waits, partial admission, unaligned and tail reads, corrupt data, resource refusal and a separate synthetic NVMe boot with 128 KiB MDTS.
 - **OVMF in QEMU** exercises three firmware processors with the real vector adapter and compares Q8 and grouped Q4 rows against serial output. It also tests the editor through real firmware graphics and keys with a scripted answer, `/quit` and the idle return.
 
 `make check-physical122` adds: the built image under OVMF refuses a missing drive, SATA, 4096-byte, short and other-model drives and two candidates, and accepts one whole namespace or one GPT partition before stopping for lack of memory. None of these tests runs the model.

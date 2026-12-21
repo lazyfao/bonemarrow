@@ -24,7 +24,7 @@
 #include "text_owner.h"
 #ifdef MW_EFI_STREAM
 #if defined(MW_STREAM_DIRECT_SLOTS) || defined(MW_STREAM_PARALLEL_HASH) || !defined(MW_STREAM_SHA7)
-#error "returning firmware uses synchronous, staged reads and the seven-segment expert digest"
+#error "returning firmware owns its read schedule and uses the seven-segment expert digest"
 #endif
 /* The returning image supplies its own exact-read backend. Its low transfer
  * window is private. fetch never runs inside a pure scope. The expert digest
@@ -37,6 +37,7 @@ typedef struct {
     void *window,*ctx;
     MwRead fetch;
     int (MW_ABI *hash)(void *ctx,const MwStreamHash *,uint64_t count);
+    uint64_t window_bytes;
 } MwStreamSource;
 #else
 typedef MwNvme MwStreamSource;

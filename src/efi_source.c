@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "efi_source.h"
 #include "bulk_memory.h"
+#include "local_chat.h"
+_Static_assert(offsetof(MwBlock2,read)==16&&sizeof(MwReadToken)==16,"x64 Block I/O 2");
+static const MwEfiGuid io2_guid={0xa77b2472,0xe282,0x4e9f,{0xa2,0x45,0xc2,0xc0,0xe2,0x7b,0xbc,0xc1}};
 typedef U (MW_EFI *ReadBlocks)(MwEfiBlock *,uint32_t,U,U,void *);
 _Static_assert(offsetof(MwEfiBlock,read)==24,"x64 EFI_BLOCK_IO_PROTOCOL.ReadBlocks");
 static const MwEfiGuid block_guid={0x964e5b21,0x6459,0x11d2,{0x8e,0x39,0,0xa0,0xc9,0x69,0x72,0x3b}};
@@ -53,7 +56,7 @@ int mw_source_bind(MwSource *s,Services *bs,uint8_t *window,U image_bytes,U tens
         if(list)bs->release(list);
         s->error=e?e:MW_EFI_ERROR(3);return MW_SOURCE_FIRMWARE;
     }
-    MwEfiBlock *found=0;Geometry chosen={0,0};unsigned matches=0;
+    void *handle=NULL;MwEfiBlock *found=0;Geometry chosen={0,0};unsigned matches=0;
     for(U i=0;i<count;i++){
         void *p=0,*path=0;Geometry before,after;
         /* Everything that is not a large enough 512-byte NVMe namespace or
@@ -66,7 +69,7 @@ int mw_source_bind(MwSource *s,Services *bs,uint8_t *window,U image_bytes,U tens
         if(((ReadBlocks)b->read)(b,before.media_id,0,512,window)||!geometry(b,&after)||
            after.media_id!=before.media_id||after.last_block!=before.last_block||
            !model_header(window,tensors))continue;
-        matches++;found=b;chosen=before;
+        matches++;handle=list[i];found=b;chosen=before;
     }
     mw_bulk_zero(window,512);
     e=bs->release(list);
@@ -75,24 +78,121 @@ int mw_source_bind(MwSource *s,Services *bs,uint8_t *window,U image_bytes,U tens
     if(matches>1)return MW_SOURCE_AMBIGUOUS;
     *s=(MwSource){.block=found,.window=window,.bytes=bytes,
                   .last_block=chosen.last_block,.media_id=chosen.media_id};
+    s->bs=bs;
+    void *q=NULL;
+    if(bs->create&&bs->wait&&bs->check&&bs->close&&!bs->handle(handle,&io2_guid,&q)&&q){
+        MwBlock2 *b=q;
+        if(b->read&&b->media==found->media)s->io2=b;
+    }
     return MW_SOURCE_OK;
+}
+
+U mw_source_close(MwSource *s){
+    U error=0;
+    for(unsigned i=0;i<2;i++)if(s->token[i].event){
+        U e=s->bs->close(s->token[i].event);
+        if(e&&!error)error=e;
+        s->token[i].event=NULL;
+    }
+    s->io2=NULL;
+    return error;
+}
+
+/* A window or a whole-sector slice inside an unpublished destination.
+ * Partial sectors must never overwrite adjacent weights. */
+typedef struct { uint8_t *dst; U skip,take; int direct; } Slice;
+static U transfer(MwSource *s,U off,uint8_t *dst,U n,unsigned mode){
+    const U cap=mode==MW_SMALL?128u<<10:MW_SOURCE_CHUNK;
+    const int queued=mode==MW_QUEUE||mode==MW_DIRECT_QUEUE;
+    Slice lane[2];
+    unsigned head=0,busy=0;
+    U error=0,completion=0;
+    while(n||busy){
+        while(n&&!error&&!completion&&busy<(queued?2u:1u)){
+            if(!stable(s)||(queued&&s->io2->media!=s->block->media)){error=MW_EFI_ERROR(13);break;}
+            unsigned i=(head+busy)%2;
+            U skip=off%512,align=s->block->media->io_align;
+            int direct=mode>=MW_DIRECT&&!skip&&n>=512&&(!align||!((uintptr_t)dst&(align-1)));
+            U size=direct?n&~UINT64_C(511):((skip+n+511)&~UINT64_C(511));
+            if(size>cap)size=cap;
+            U take=size-skip<n?size-skip:n;
+            uint8_t *buf=direct?dst:s->window+i*MW_SOURCE_CHUNK;
+            if(queued){
+                s->token[i].status=MW_EFI_NOT_READY;
+                error=s->io2->read(s->io2,s->media_id,off/512,s->token+i,size,buf);
+            }else error=((ReadBlocks)s->block->read)(s->block,s->media_id,off/512,size,buf);
+            if(error)break; /* not queued; any earlier token is still ours */
+            lane[i]=(Slice){dst,skip,take,direct};
+            busy++;dst+=take;off+=take;n-=take;s->sectors+=size/512;
+        }
+        if(!busy)break;
+        Slice a=lane[head];
+        if(queued){
+            MwReadToken *t=s->token+head;
+            U index=0,e=s->bs->wait(1,&t->event,&index);
+            /* A failed wait is not a completion. Never free a live target;
+             * the firmware watchdog remains armed if the event is lost. */
+            if(e)while(s->bs->check(t->event))__asm__ volatile("pause");
+            if(!completion)completion=e?e:t->status;
+        }
+        if(!stable(s)||(queued&&s->io2->media!=s->block->media))error=MW_EFI_ERROR(13);
+        if(!error&&!completion&&!a.direct)mw_bulk_copy(a.dst,s->window+head*MW_SOURCE_CHUNK+a.skip,a.take);
+        busy--;head=queued?head^1u:0;
+    }
+    /* Never downgrade a failed completion to an unsupported probe. */
+    if(completion)s->error=completion;
+    return completion?completion:error;
 }
 int MW_ABI mw_source_read(void *context,U off,void *dst,U n){
     MwSource *s=context;
     if(!s||s->error)return 1;
     if(!s->block||!dst||!n||off>=s->bytes||n>s->bytes-off){s->error=MW_EFI_ERROR(2);return 1;}
-    uint8_t *out=dst;
     s->calls++;
-    while(n){
-        const U skip=off%512;
-        U size=(skip+n+511)&~UINT64_C(511);
-        if(size>MW_SOURCE_WINDOW)size=MW_SOURCE_WINDOW;
-        U e=stable(s)?((ReadBlocks)s->block->read)(s->block,s->media_id,(off-skip)/512,size,s->window):MW_EFI_ERROR(13);
-        if(!e&&!stable(s))e=MW_EFI_ERROR(13);
-        if(e){s->error=e;return 1;}
-        const U take=size-skip<n?size-skip:n;
-        mw_bulk_copy(out,s->window+skip,take);
-        out+=take;off+=take;n-=take;s->sectors+=size/512;
+    s->error=transfer(s,off,dst,n,s->mode);
+    return s->error!=0;
+}
+
+/* Compare firmware paths before using any model data. The first empty slot
+ * holds two copies of each sample; none of them populates the cache. Use
+ * alternating order, compare bytes outside timing, prefer simpler on ties. */
+int mw_source_choose(MwSource *s,U off,void *slot,U room){
+    enum { N=2u<<20, ROUNDS=8 };
+    uint8_t *ref=slot;
+    if(s->error||!stable(s)||!slot||room<2*N||off>=s->bytes||ROUNDS*N>s->bytes-off||s->token[0].event)return 1;
+    uint8_t *out=ref+N;
+    if(s->io2)for(unsigned i=0;i<2;i++){
+        void *event=NULL;
+        U e=s->bs->create(0,0,NULL,NULL,&event);
+        if(e||!event){
+            s->error=mw_source_close(s);
+            if(s->error)return 1;
+            break;
+        }
+        s->token[i].event=event;
     }
+    unsigned skip=0;
+    if(!s->io2)skip=(1u<<MW_QUEUE)|(1u<<MW_DIRECT_QUEUE);
+    if(s->block->media->io_align>64)skip|=(1u<<MW_DIRECT)|(1u<<MW_DIRECT_QUEUE);
+    for(unsigned r=0;r<ROUNDS;r++,off+=N){
+        if((s->error=transfer(s,off,ref,N,MW_SMALL)))return 1;
+        for(unsigned j=0;j<MW_MODES;j++){
+            unsigned mode=r%2?MW_MODES-1-j:j;
+            if(skip&(1u<<mode))continue;
+            mw_bulk_fill(out,0xa5,N);
+            U start=mw_chat_ticks(),e=transfer(s,off,out,N,mode),end=mw_chat_ticks();
+            if(s->error)return 1;
+            /* A capability refusal is allowed only during this disposable
+             * probe. Never retry a model request or mask device/media errors. */
+            if(!stable(s))e=MW_EFI_ERROR(13);
+            if(mode!=MW_SMALL&&(e==MW_EFI_ERROR(9)||e==MW_EFI_ERROR(4)||e==MW_EFI_ERROR(3))){
+                skip|=1u<<mode;s->ticks[mode]=0;continue;
+            }
+            if(e){s->error=e;return 1;}
+            for(U k=0;k<N;k++)if(ref[k]!=out[k]){s->error=MW_EFI_ERROR(27);return 1;}
+            if(end<=start||end-start>UINT64_MAX-s->ticks[mode]){s->error=MW_EFI_ERROR(7);return 1;}
+            s->ticks[mode]+=end-start;
+        }
+    }
+    for(unsigned i=1;i<MW_MODES;i++)if(s->ticks[i]&&s->ticks[i]<s->ticks[s->mode]-s->ticks[s->mode]/20)s->mode=i;
     return 0;
 }

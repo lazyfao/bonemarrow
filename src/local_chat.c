@@ -3,6 +3,9 @@
  * for text. Integer coverage blending in RAM, write-only scanout.
  */
 #include "local_chat.h"
+#ifdef MW_EFI_STREAM
+#include "efi_source.h"
+#endif
 typedef uint32_t Color;
 typedef uint8_t Byte;
 typedef struct { Byte advance,alpha[1600]; } Glyph;
@@ -60,6 +63,9 @@ static MwChatLog *scrollback;
 static unsigned engine_mib,cache,hit_rate,limit,writing;
 #ifdef MW_EFI_STREAM
 static unsigned capacity,participants,processors;
+static unsigned reader;
+static const uint64_t *samples;
+void mw_chat_reader(unsigned mode,const uint64_t *ticks){reader=mode;samples=ticks;}
 static int concurrent;
 static uint64_t available_mib;
 void mw_chat_capacity(uint64_t mib,unsigned slots){available_mib=mib;capacity=slots;}
@@ -115,7 +121,24 @@ static void metric(int x,int y,const char *name,uint64_t num,uint64_t den,const 
  * before multiplying by TSC Hz: bytes * Hz overflows even on short prompts. */
 static void weight_strip(void){
     box(420,536,550,28,PAPER);
+#ifdef MW_EFI_STREAM
+    static const char *const names[]={"128K","512K","Q2","Direct","Direct Q2"};
+    if(!sent&&samples&&samples[0]&&hz){
+        int x=write_at(425,556,small,MUTED,"Boot MiB/s   ");
+        for(unsigned i=0;i<MW_MODES;i++){
+            x=write_at(x,556,small,reader==i?ICE:MUTED,names[i])+6;
+            uint64_t rate=samples[i]?16*hz/samples[i]:0;
+            if(rate&&rate<=99999)x=number(x,556,small,reader==i?ICE:INK,(unsigned)rate);
+            else x=write_at(x,556,small,MUTED,"--");
+            x+=18;
+        }
+        return;
+    }
+    int x=write_at(425,556,small,MUTED,"NVMe ");
+    x=write_at(x,556,small,MUTED,names[reader])+8;
+#else
     int x=write_at(425,556,small,MUTED,"NVMe weights  ");
+#endif
     /* Physical reads include staged tails. Round down to 64 KiB. */
     uint64_t units=bench.weights>>16,t=bench.read_ticks;
     if(!bench.count||!bench.done||!bench.weights){

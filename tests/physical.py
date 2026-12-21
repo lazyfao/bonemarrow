@@ -66,6 +66,9 @@ def case():
 
 
 def host(out):
+    vm.run('gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-Isrc',
+           'tests/efi_queue.c', 'src/efi_source.c', '-o', out/'queue')
+    print(vm.run(out/'queue'), end='')
     physical.headers(out)
     (out/'physical_case.h').write_text(case())
     objects = []
@@ -171,6 +174,24 @@ class Guest:
         if self.p.poll() is None:
             self.p.terminate()
             self.p.wait(timeout=10)
+
+
+def reader(out):
+    """Exercise optional Block I/O 2 and actual event lifetimes under OVMF."""
+    image = out/'reader.EFI'
+    vm.run(vm.CROSS+'gcc', *vm.FLAGS, '-mno-avx', '-mgeneral-regs-only', *physical.MODE,
+           '-nostdlib', '-Wl,--subsystem,10,--entry,fixture,--image-base,0,--enable-reloc-section,--no-insert-timestamp',
+           'tests/efi_read_fixture.c', 'src/efi_source.c', '-o', image)
+    with tempfile.TemporaryDirectory(dir=out) as d:
+        raw = Path(d)/'read.raw'
+        raw.write_bytes(b'GGUF'+struct.pack('<IQ', 3, 5)+bytes(range(16, 256))+bytes(range(256))*(20*4096-1))
+        guest = Guest(image, Path(d), '-drive', f'if=none,id=r,format=raw,readonly=on,file={raw}',
+                      '-device', 'nvme,drive=r,serial=read-test,bootindex=2,mdts=5')
+        try:
+            log = guest.said('UEFI reader OK')
+            print('OVMF 128 KiB MDTS: all available reader modes matched, queue sampled:', 'Q2 OK' in log)
+        finally:
+            guest.close()
 
 
 def console(out):
@@ -346,6 +367,7 @@ def main():
     frame()
     host(args.out)
     if not args.no_qemu:
+        reader(args.out)
         console(args.out)
         if args.image:
             selection(args.image.resolve(), args.out)

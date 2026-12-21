@@ -29,6 +29,7 @@ static inline uint64_t mw_chat_ticks(void){
 void mw_chat_start(MwChatLog *,unsigned ram_mib,uint64_t tsc_hz);
 #ifdef MW_EFI_STREAM
 void mw_chat_capacity(uint64_t available_mib,unsigned slots);
+void mw_chat_reader(unsigned mode,const uint64_t *sample_ticks);
 void mw_chat_failure(const uint16_t *stage,uint64_t status);
 void mw_chat_cpus(unsigned observed,unsigned enabled,int async_team);
 #endif

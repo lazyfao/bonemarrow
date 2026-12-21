@@ -35,7 +35,7 @@ typedef uint8_t B;
 #define VOCAB 248320u
 enum { WINDOW,WORK,BACKUP,LOG,WEIGHTS,AREAS=WEIGHTS+MW_STREAM_EXTENTS+MW_STREAM_PARTS+1 };
 _Static_assert(MW_TOK_CONTEXT==CONTEXT&&
-               MW_SOURCE_WINDOW==MW_NVM_BOUNCE_BYTES&&MW_TEXT_BIAS==0,"physical 122B capacities");
+               MW_TEXT_BIAS==0,"physical 122B capacities");
 extern const B mw_tokenizer_blob_start[],mw_tokenizer_blob_end[];
 static Services *bs;
 static const uint16_t *stage;
@@ -77,7 +77,7 @@ static U reserve(unsigned upto){
          * otherwise. EfiLoaderData. */
         U e=bs->pages(held==WINDOW,2,pages,&at);
         if(e)return e;
-        if(!at||(at&4095)||at>UINT64_MAX-pages*4096||(held==WINDOW&&at>UINT32_MAX-(MW_SOURCE_WINDOW-1))){
+        if(!at||(at&4095)||at>UINT64_MAX-pages*4096||(held==WINDOW&&at>UINT32_MAX-(pages*4096-1))){
             bs->free_pages(at,pages);return MW_EFI_ERROR(9);
         }
         area[held]=at;
@@ -354,6 +354,10 @@ static U session(System *st,int *display){
     area_bytes[WINDOW]=MW_SOURCE_WINDOW;
     stage=L"No memory below 4 GiB for the transfer window";
     U e=reserve(WINDOW+1);
+    if(e==MW_EFI_ERROR(9)||e==MW_EFI_ERROR(14)){
+        area_bytes[WINDOW]=MW_NVM_BOUNCE_BYTES;
+        e=reserve(WINDOW+1);
+    }
     if(e)return e;
     switch(mw_source_bind(&source,bs,(B*)area[WINDOW],m->file_bytes,MW_MODEL_TENSORS)){
     case MW_SOURCE_OK:break;
@@ -383,11 +387,13 @@ static U session(System *st,int *display){
     U total=0;
     for(unsigned i=0;i<held;i++)total+=rounded(area_bytes[i]);
     static MwStreamSource provider;
-    provider=(MwStreamSource){m->file_bytes,(void*)area[WINDOW],&source,fetch,mw_workers_hash};
+    provider=(MwStreamSource){m->file_bytes,(void*)area[WINDOW],&source,fetch,mw_workers_hash,area_bytes[WINDOW]};
     stage=L"Model tables";
     if(mw_stream_bind(&stream,&provider,&config,(void*)area[WORK],area_bytes[WORK]))return MW_EFI_ERROR(2);
     alive();
     if(unwatched)return broken();
+    if(area_bytes[WINDOW]==MW_SOURCE_WINDOW&&
+       mw_source_choose(&source,m->head.offset,config.part[0],config.slot_bytes))return broken();
     /* Every fixed byte is read and its digest matched before any use. */
     if(mw_stream_load(&stream))return broken();
     alive();
@@ -399,6 +405,7 @@ static U session(System *st,int *display){
     if(mw_tokenizer_open(mw_tokenizer_blob_start,(uintptr_t)mw_tokenizer_blob_end-(uintptr_t)mw_tokenizer_blob_start,&codec))
         return MW_EFI_ERROR(21);
     mw_chat_start((MwChatLog*)area[LOG],(unsigned)(total>>20),tsc_hz());
+    mw_chat_reader(source.mode,source.ticks);
     mw_chat_capacity(free_bytes>>20,config.slots);
     mw_chat_cpus(0,mw_workers_enabled(),0);
     return terminal();
@@ -414,6 +421,8 @@ U MW_EFI mw_physical_main(void *image,System *st){
     U e=unwatched?unwatched:session(st,&display);
     U closed=mw_workers_close();
     if(!e&&closed){stage=L"Closing firmware processors";e=closed;}
+    U io_closed=mw_source_close(&source);
+    if(!e&&io_closed){stage=L"Closing drive events";e=io_closed;}
     /* Paint over the conversation before its picture buffer goes back with the image. */
     mw_chat_boot("Returning to firmware...",100);
     mw_bulk_zero(&owner,sizeof owner);mw_bulk_zero(&stream,sizeof stream);
